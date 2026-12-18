@@ -25,6 +25,7 @@ ARTEN Messenger is a **self-hosted, trusted-server** messenger. It is a portfoli
 | **`/media/` is unauthenticated** | Files are reachable by anyone who knows the URL. URLs contain a random UUID, so they are unguessable but not secret once shared. | Treat links as capability URLs; don't use it for highly sensitive files. |
 | **Tokens in query strings** | `?token=` / `?api_token=` are accepted and can end up in proxy logs and browser history. | Prefer the `Authorization: Bearer` header; scrub logs. |
 | **Login rate limit is spoofable** | The limiter keys on the first `X-Forwarded-For` value. If the plain HTTP port is directly exposed, an attacker can fake it. | Put the server behind a reverse proxy that overwrites `X-Forwarded-For`, or don't expose the raw port. |
+| **Live typing preview** | Drafts are streamed to the recipient (if they have *Preview*) and to all admins *before* sending, even if the message is never sent. The sender cannot opt out. | Tell users; grant *Preview* deliberately. |
 | **"HTML" permission** | Users with `CanHTML` can send messages rendered as HTML in other users' clients. That is scripting-adjacent and risky. | Grant it only to yourself / trusted users. |
 | **Third-party embeds** | YouTube / Telegram links render as iframe cards, which makes requests to those services from the viewer's browser. | Be aware of the privacy implications. |
 | **"Calls" flag is UI-level** | `CanCall` is returned by `/api/me` and respected by the client; the server does not enforce it in `call_offer`. | Don't rely on it as a security boundary. |

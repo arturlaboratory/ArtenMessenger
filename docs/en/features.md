@@ -49,7 +49,13 @@ A complete tour of what ARTEN Messenger can do, client by client. Everything her
 | Personal names for contacts (private to you) | ✅ | ✅ |
 | Public share links for selected messages | ✅ | ✅ |
 
-**Live typing preview.** While you type, the draft text is streamed to the recipient (debounced to roughly 300 ms) and shown in italics for a few seconds. It is shown only to a recipient who has the *Preview* permission (or to administrators).
+**Live typing preview — see the message before it is sent.** While someone types in your chat, you can watch the text appear *live*, before they press Send.
+
+- **How it works.** The sender's client streams the current draft over the WebSocket (`typing_text`, debounced to about 300 ms). The server relays it to the recipient, and the recipient's client shows it in a preview bubble above the input field (web) or a live-preview strip (Android), in italics, up to 3 lines. If the sender stops typing, the preview disappears after about 4 seconds; sending the message, or clearing the field, removes it immediately.
+- **Who sees it.** The preview is shown **to the recipient only if that user has the *Preview* permission** (or is an administrator). Enable it per user in *Admin → Users → Preview* (off by default for new accounts). Android additionally shows it only while that chat is open on screen.
+- **More than text.** The same channel shows activity statuses: *recording a voice message*, *recording a video message*, *sending a file*.
+- **Works on** the web client and the Android app, in both directions.
+- **Privacy note.** The sender has **no switch** to opt out: whatever they type is streamed to the recipient (if the recipient has the permission) even if they never send it, and to every administrator (the admin *Chat spy* shows it live). Enable the permission only for people who know about it.
 
 ![Live typing preview on Android](../screenshots/45-android-typing-preview.jpg)
 

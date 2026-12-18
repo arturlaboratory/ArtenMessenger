@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="docs/logo.png" alt="ARTEN Messenger logo" width="160" height="160">
+
 # ARTEN Messenger
 
 **A self-hosted messenger you fully own — chats, voice & video calls, files, markdown, a web app, an Android app, an iOS-ready PWA and a powerful admin panel.**
@@ -51,7 +53,7 @@ More call screens: [incoming call](docs/screenshots/17-android-incoming-call.jpg
 | | |
 |---|---|
 | 💬 **Real-time chat** | WebSocket delivery, typing indicators, read receipts, reply / edit / delete / forward, drafts, offline queue on Android |
-| ✍️ **Live typing preview** | The recipient can see the text you are typing *before* you send it ([screenshot](docs/screenshots/45-android-typing-preview.jpg)) |
+| ✍️ **Live typing preview** | The recipient can watch your message appear **live, before you press Send** — if the *Preview* permission is enabled for them ([screenshot](docs/screenshots/45-android-typing-preview.jpg)) |
 | 📝 **Markdown & tables** | Bold, italic, strikethrough, inline code, quotes, lists, headings, GFM tables — sanitized with DOMPurify |
 | 🔗 **Rich embeds** | YouTube and Telegram post links become embedded cards; users with the HTML permission can send HTML messages |
 | 📎 **Files & media** | Photos, video, audio, any file; voice messages; in-app video-message recording; public share links |
