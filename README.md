@@ -295,9 +295,17 @@ More in [Architecture](docs/en/architecture.md).
 
 Issues and pull requests are welcome. Please never post tokens, keys, `service.json`, `google-services.json`, certificates or database files in issues.
 
-## 🙏 About this project
+## Contact
 
-ARTEN Messenger was built by a student as a portfolio project, **with heavy use of AI coding assistants**; I set up, ran, tested and operate it myself. Honest feedback on the code is very welcome.
+Have questions, found a bug, or want to discuss collaboration?
+
+**Developer:** Artur
+
+**Email:** [arturdevelop@outlook.com](mailto:arturdevelop@outlook.com)
+
+Feel free to contact me regarding bug reports, suggestions, improvements, or collaboration opportunities.
+
+---
 
 ## 📄 License
 
