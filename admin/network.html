@@ -1,0 +1,17 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Сеть сервера</title>
+<style>:root{color-scheme:dark}body{font:15px system-ui;background:#16110d;color:#f4ece4;max-width:600px;margin:28px auto;padding:0 16px}
+section{background:#221a14;border:1px solid #3a2b20;border-radius:16px;padding:16px;margin:14px 0}h3{margin:0 0 4px}small{color:#a99887;display:block;margin-bottom:10px}
+input,textarea{width:100%;box-sizing:border-box;margin:4px 0 10px;padding:10px;border-radius:10px;border:1px solid #4a382a;background:#16110d;color:inherit;font:13px ui-monospace,monospace}textarea{height:90px}
+button{padding:11px 22px;border:0;border-radius:12px;background:#ea580c;color:#fff;font-weight:700}a{color:#fdba74}</style>
+<a href="/admin">← Админка</a><h2>Сеть сервера</h2>
+<section><h3>Основной адрес</h3><small>Домен или IP:порт без https://. При смене прежний адрес автоматически станет резервным, клиенты перейдут на новый сами.</small><input id="p"></section>
+<section><h3>Резервные домены</h3><small>По одному в строке.</small><textarea id="d"></textarea></section>
+<section><h3>Свой coturn</h3><small>Временные учётки выдаются автоматически по общему секрету. Несколько адресов через пробел.</small>
+STUN<input id="s">TURN<input id="t" placeholder="turn:turn.example.com:3478 turns:turn.example.com:5349">Секрет (static-auth-secret)<input id="k" type="password">Срок учётки, часов<input id="h" type="number"></section>
+<section><h3>Внешние резервные STUN/TURN</h3><small>Адрес, логин, пароль через пробел.</small><textarea id="i"></textarea></section>
+<button id="b">Сохранить</button> <span id="m"></span>
+<script>
+const H={Authorization:'Bearer '+localStorage.getItem('an_tok')},$=x=>document.getElementById(x),L=e=>e.value.split('\n').map(s=>s.trim()).filter(Boolean);
+fetch('/admin/netconfig',{headers:H}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(c=>{p.value=c.primary||'';d.value=(c.domains||[]).join('\n');s.value=c.turn.stun;t.value=c.turn.url;k.value=c.turn.secret;h.value=c.turn.ttl_hours;i.value=(c.ice||[]).map(x=>[x.urls,x.username,x.credential].join(' ').trim()).join('\n')}).catch(()=>{m.textContent='Нет доступа';b.disabled=true});
+b.onclick=async()=>{const r=await fetch('/admin/netconfig',{method:'PUT',headers:H,body:JSON.stringify({primary:p.value,domains:L(d),turn:{stun:s.value,url:t.value,secret:k.value,ttl_hours:+h.value},ice:L(i).map(x=>{const[urls,username,credential]=x.split(/\s+/);return{urls,username,credential}})})});m.textContent=r.ok?'Сохранено':'Ошибка '+r.status;if(r.ok)setTimeout(()=>location.reload(),700)};
+</script>

@@ -1,0 +1,2152 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<script src="/netcore.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=0">
+<title>__BRAND__ Control</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<script src="/external/tailwind.min.js"></script>
+<script src="/external/vue.global.prod.min.js"></script>
+<link href="/external/boxicons.min.css" rel="stylesheet">
+<script src="/external/marked.min.js"></script>
+<script src="/external/purify.min.js"></script>
+<link href="/external/css2.css" rel="stylesheet">
+<style>
+[v-cloak]{display:none!important}
+:root{
+  --bg:#090706;--bg2:#110D0A;--panel:#16110D;--surface:#1D1611;--surface2:#2A2019;
+  --brd:rgba(255,255,255,.07);--brd2:rgba(255,255,255,.12);
+  --g1:#7A2E0E;--g2:#A63E0B;--g3:#C4511A;--g4:#F97316;--g5:#FDBA74;
+  --txt:#F6EEE8;--txt2:#B5A89C;--txt3:#85786C;
+  --red:#EF4444;--yel:#F59E0B;--blu:#3B82F6;--grn:#10B981;
+  --grad:linear-gradient(135deg,#EA580C 0%,#C2410C 60%,#9A3412 100%);
+  --glow:0 4px 18px rgba(234,88,12,.35);
+  --r-xl:20px;--r-lg:14px;--r-md:10px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;width:100%;background:var(--bg);color:var(--txt);font-family:'Inter',system-ui,sans-serif;overflow:hidden}
+#app{display:flex;height:100%;width:100%;position:relative}
+
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-thumb{background:var(--surface2);border-radius:4px}
+::-webkit-scrollbar-thumb:hover{background:var(--g3)}
+
+.sidebar{
+  width:260px;background:linear-gradient(180deg,#140F0C,#090706);
+  border-right:1px solid var(--brd);display:flex;flex-direction:column;flex-shrink:0;z-index:20;
+}
+@media(max-width:768px){
+  .sidebar{width:68px}
+  .nav-text,.brand-text,.nav-badge{display:none}
+}
+
+.brand{padding:20px 18px;display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--brd)}
+.brand-dot{width:10px;height:10px;border-radius:50%;background:var(--g4);box-shadow:0 0 12px var(--g4)}
+.brand-text{font-size:16px;font-weight:800;letter-spacing:0.04em;color:#fff}
+.brand-text span{color:var(--g4)}
+
+.nav-list{flex:1;overflow-y:auto;padding:12px 8px;display:flex;flex-direction:column;gap:4px}
+.nav-item{
+  display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:var(--r-lg);
+  color:var(--txt2);text-decoration:none;font-size:13px;font-weight:600;border:1px solid transparent;
+  background:transparent;cursor:pointer;transition:all .15s;text-align:left;width:100%
+}
+.nav-item i{font-size:1.3rem;flex-shrink:0}
+.nav-item:hover{background:var(--surface);color:var(--txt);border-color:var(--brd)}
+.nav-item.active{background:var(--surface2);color:var(--g4);border-color:rgba(249,115,22,.4);box-shadow:0 4px 14px rgba(0,0,0,.4)}
+.nav-badge{margin-left:auto;font-size:10px;font-weight:800;padding:2px 7px;border-radius:999px;background:rgba(255,255,255,.07);color:var(--txt3)}
+
+.main-content{flex:1;display:flex;flex-direction:column;overflow:hidden;background:var(--bg);position:relative}
+.top-bar{
+  height:60px;border-bottom:1px solid var(--brd);display:flex;align-items:center;
+  justify-content:space-between;padding:0 24px;background:var(--panel);flex-shrink:0
+}
+.page-title{font-size:17px;font-weight:800;color:#fff;letter-spacing:.02em;display:flex;align-items:center;gap:8px}
+
+.content-body{flex:1;overflow-y:auto;padding:24px}
+
+.card{background:var(--surface);border:1px solid var(--brd2);border-radius:var(--r-xl);padding:22px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.xbtn{
+  padding:9px 16px;border-radius:10px;font-size:12px;font-weight:800;border:1px solid var(--brd);
+  background:var(--surface2);color:var(--txt);cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:all .15s
+}
+.xbtn:hover{border-color:var(--g3);color:var(--g4);transform:translateY(-1px)}
+.xbtn.pri{background:var(--grad);border-color:var(--g3);color:#fff;box-shadow:var(--glow)}
+.xbtn.red{background:rgba(239,68,68,.15);border-color:rgba(239,68,68,.3);color:var(--red)}
+.xbtn.red:hover{background:rgba(239,68,68,.3)}
+.xbtn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+
+input,select,textarea{
+  background:var(--bg2);border:1px solid var(--brd2);color:var(--txt);border-radius:10px;
+  padding:10px 14px;font-size:13px;outline:none;font-family:inherit;transition:all .2s
+}
+input:focus,select:focus,textarea:focus{border-color:var(--g4);box-shadow:0 0 0 3px rgba(249,115,22,.18)}
+
+.modal-overlay{position:fixed;inset:0;z-index:900;background:rgba(8,6,5,.75);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:16px}
+.modal{background:var(--surface);border:1px solid var(--brd2);border-radius:var(--r-xl);max-width:540px;width:100%;box-shadow:0 24px 64px rgba(0,0,0,.7);overflow:hidden}
+
+/* Custom Dual Player */
+.dp-player{background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:12px;margin-top:10px;width:100%}
+.dp-master-btn{width:36px;height:36px;border-radius:50%;background:var(--grad);display:flex;align-items:center;justify-content:center;cursor:pointer;color:#fff;box-shadow:var(--glow);flex-shrink:0}
+.dp-mini-btn{width:26px;height:26px;border-radius:50%;background:rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--g4);flex-shrink:0}
+.dp-slider{flex:1;min-width:0;-webkit-appearance:none;appearance:none;height:4px;background:rgba(255,255,255,.15);border-radius:2px;outline:none;accent-color:var(--g4);cursor:pointer}
+.dp-slider::-webkit-slider-thumb{
+  -webkit-appearance:none;
+  appearance:none;
+  width:14px;
+  height:14px;
+  border-radius:50%;
+  background:var(--g4);
+  border:2px solid #fff;
+  cursor:pointer;
+  box-shadow:0 1px 4px rgba(0,0,0,.6);
+}
+.dp-slider::-moz-range-thumb{
+  width:14px;
+  height:14px;
+  border-radius:50%;
+  background:var(--g4);
+  border:2px solid #fff;
+  cursor:pointer;
+  box-shadow:0 1px 4px rgba(0,0,0,.6);
+}
+
+/* Spy View */
+.sil{position:relative;height:24px;display:flex;align-items:center;justify-content:center;cursor:pointer;opacity:0;transition:opacity .2s}
+.sil:hover{opacity:1}
+.sil::before{content:'';position:absolute;left:0;right:0;height:1px;background:var(--g3);opacity:.5}
+.sil-b{background:var(--g3);color:#fff;font-size:10px;font-weight:800;padding:2px 10px;border-radius:10px;z-index:1}
+.spy-hl{border-color:var(--blu)!important;background:rgba(59,130,246,.25)!important;box-shadow:0 0 16px rgba(59,130,246,.3)}
+
+/* Floating Scroll Button */
+.spy-scroll-down{
+  position:absolute;right:24px;bottom:70px;z-index:25;width:44px;height:44px;border-radius:50%;
+  background:var(--surface2);border:1px solid var(--brd2);display:flex;align-items:center;justify-content:center;
+  color:var(--g4);box-shadow:0 8px 24px rgba(0,0,0,.6);cursor:pointer;transition:all .2s
+}
+.spy-scroll-down:hover{transform:translateY(-2px);border-color:var(--g4)}
+.spy-scroll-badge{
+  position:absolute;top:-4px;right:-4px;background:var(--red);color:#fff;
+  font-size:10px;font-weight:800;border-radius:10px;padding:2px 6px;min-width:18px;text-align:center
+}
+
+/* Context Menu */
+.ctx-menu{
+  position:fixed;background:rgba(26,20,16,.96);backdrop-filter:blur(10px);
+  border:1px solid var(--brd2);border-radius:14px;box-shadow:0 16px 40px rgba(0,0,0,.7);
+  z-index:950;padding:6px;min-width:190px;animation:fadeIn .15s ease
+}
+.ctx-item{
+  width:100%;text-align:left;padding:9px 12px;display:flex;align-items:center;gap:10px;
+  font-size:13px;font-weight:600;color:var(--txt);background:transparent;border:none;cursor:pointer;
+  border-radius:8px;transition:background .15s;font-family:inherit
+}
+.ctx-item:hover{background:rgba(255,255,255,.07)}
+.ctx-item.danger{color:var(--red)}
+.ctx-item.danger:hover{background:rgba(239,68,68,.15)}
+.ctx-divider{height:1px;background:rgba(255,255,255,.08);margin:4px 0}
+
+/* Spy Search Panel */
+.spy-search-panel{
+  position:absolute;top:60px;left:0;right:0;background:var(--panel);z-index:30;
+  border-bottom:1px solid var(--brd2);padding:14px 18px;display:flex;flex-direction:column;gap:10px;
+  box-shadow:0 12px 30px rgba(0,0,0,.5);animation:fadeIn .2s ease
+}
+
+/* Drop zone */
+.drop-zone{
+  border:2px dashed rgba(249,115,22,.4);border-radius:18px;padding:32px 20px;
+  background:rgba(249,115,22,.03);transition:all .2s;text-align:center;cursor:pointer
+}
+.drop-zone:hover,.drop-zone.drag-over{border-color:var(--g4);background:rgba(249,115,22,.08)}
+
+/* Lightbox */
+.lb-overlay{position:fixed;inset:0;background:rgba(0,0,0,.95);z-index:1000;display:flex;align-items:center;justify-content:center}
+.lb-close{position:absolute;top:16px;right:16px;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.1);border:none;color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:1.6rem}
+
+.tog{position:relative;display:inline-flex;align-items:center;cursor:pointer}
+.tog input{position:absolute;opacity:0;width:0;height:0}
+.tog-t{width:40px;height:22px;background:var(--bg2);border-radius:11px;border:1px solid var(--brd2);transition:.2s}
+.tog input:checked~.tog-t{background:var(--grad);border-color:var(--g3)}
+.tog-d{position:absolute;left:3px;top:3px;width:16px;height:16px;background:var(--txt2);border-radius:50%;transition:.2s}
+.tog input:checked~.tog-t~.tog-d{transform:translateX(18px);background:#fff}
+
+@keyframes xshim{0%{background-position:0 0}100%{background-position:40px 0}}
+.xbar{height:12px;border-radius:99px;background:rgba(0,0,0,.6);border:1px solid var(--brd2);overflow:hidden}
+.xbar>i{display:block;height:100%;border-radius:99px;transition:width .3s ease;background:repeating-linear-gradient(45deg,var(--g4),var(--g4) 10px,rgba(240,160,106,.55) 10px,rgba(240,160,106,.55) 20px);background-size:40px 40px;animation:xshim .8s linear infinite}
+@keyframes fadeIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:translateY(0)}}
+</style>
+<style>
+.alb{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;width:min(320px,70vw)}
+.alb>img,.alb>video{width:100%;height:auto;aspect-ratio:1;object-fit:cover;border-radius:8px}
+.alb>audio,.alb>a,.alb>:last-child:nth-child(odd){grid-column:1/-1;width:100%;min-width:0;overflow-wrap:anywhere}
+@media(max-width:768px){input,select,textarea{font-size:16px!important}button,select{min-height:40px}
+.ctx-menu{top:auto!important;left:8px!important;right:8px;bottom:calc(8px + env(safe-area-inset-bottom))}}
+</style>
+<style>
+.sidebar{background:var(--bg2)}
+.nav-item{border-radius:14px;min-height:44px}
+.nav-item.active{background:var(--grad);color:#fff;box-shadow:var(--glow)}
+.nav-item.active i{color:#fff}
+.content-body{width:100%;max-width:1200px;margin:0 auto}
+.card{border-radius:var(--r-xl);box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.xbtn{border-radius:12px;font-weight:600}
+input,select,textarea{border-radius:12px!important}
+:focus-visible{outline:2px solid var(--g4);outline-offset:2px}
+@media(max-width:768px){
+.sidebar{position:fixed;left:0;right:0;bottom:0;top:auto;width:100%!important;height:auto!important;border:0;border-top:1px solid var(--brd2);padding-bottom:env(safe-area-inset-bottom);z-index:40}
+.brand{display:none}
+.nav-list{flex-direction:row!important;overflow-x:auto;padding:6px;gap:4px}
+.nav-list>div{display:none}
+.nav-item{flex:1 0 64px;width:auto!important;justify-content:center;font-size:20px}
+.main-content{padding-bottom:calc(62px + env(safe-area-inset-bottom))}
+.content-body{padding:12px!important}
+.content-body .card[style*="100vh"]{height:calc(100dvh - 160px)!important}
+}
+</style>
+</head>
+<body>
+<div id="app" v-cloak @click="closeContextMenu">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-dot"></div>
+      <div class="brand-text">__BRAND__ <span>CONTROL</span></div>
+    </div>
+    <nav class="nav-list">
+      <button class="nav-item" :class="{active: tab==='users'}" @click="tab='users'">
+        <i class="bx bx-user"></i><span class="nav-text">Пользователи</span>
+        <span class="nav-badge">{{adm.users.length}}</span>
+      </button>
+      <button class="nav-item" :class="{active: tab==='spy'}" @click="tab='spy'">
+        <i class="bx bx-ghost"></i><span class="nav-text">Шпион чатов</span>
+      </button>
+      <button class="nav-item" :class="{active: tab==='media'}" @click="tab='media'">
+        <i class="bx bx-folder"></i><span class="nav-text">Файлы и Медиа</span>
+        <span class="nav-badge">{{adm.media.length}}</span>
+      </button>
+      <button class="nav-item" :class="{active: tab==='calls'}" @click="tab='calls'">
+        <i class="bx bx-phone-call"></i><span class="nav-text">Звонки и Аудио</span>
+      </button>
+      <button class="nav-item" :class="{active: tab==='apk'}" @click="tab='apk'">
+        <i class="bx bxl-android"></i><span class="nav-text">Обновление APK</span>
+      </button>
+      <button class="nav-item" :class="{active: tab==='export'}" @click="tab='export'">
+        <i class="bx bx-archive-in"></i><span class="nav-text">Экспорт чатов</span>
+      </button>
+      <button class="nav-item" :class="{active: tab==='backup'}" @click="tab='backup'">
+        <i class="bx bx-data"></i><span class="nav-text">Резервные копии</span>
+      </button>
+      <button class="nav-item" :class="{active: tab==='server'}" @click="tab='server'">
+        <i class="bx bx-slider-alt"></i><span class="nav-text">Параметры</span>
+      </button>
+      <a href="/admin/network" class="nav-item">
+        <i class="bx bx-network-chart"></i><span class="nav-text">Сеть и Домены</span>
+      </a>
+      <button class="nav-item" onclick="openEnv()"><i class="bx bx-cog"></i><span class="nav-text">Сервер</span></button>
+      <div style="flex:1"></div>
+      <a href="/" class="nav-item" style="color:var(--g4)">
+        <i class="bx bx-arrow-back"></i><span class="nav-text">В мессенджер</span>
+      </a>
+    </nav>
+  </aside>
+
+  <!-- MAIN VIEW -->
+  <main class="main-content">
+    <div class="top-bar">
+      <div class="page-title"><i :class="pageIcon" class="text-orange-500 text-xl"></i> {{pageTitle}}</div>
+      <div style="display:flex;align-items:center;gap:14px">
+        <span style="font-size:12px;color:var(--txt3)">Админ: <b style="color:var(--g4)">{{me.username}}</b></span>
+        <button @click="confirmLogout" class="xbtn red"><i class="bx bx-log-out"></i> Выход</button>
+      </div>
+    </div>
+
+    <div class="content-body" :class="{'!p-3': tab==='spy'}">
+
+      <!-- 1. ПОЛЬЗОВАТЕЛИ -->
+      <div v-if="tab==='users'" class="space-y-6">
+        <div class="card flex flex-wrap gap-3 items-center justify-between">
+          <div class="flex flex-wrap gap-2 flex-1">
+            <input v-model="newU.login" placeholder="Логин нового пользователя" style="width:200px">
+            <input v-model="newU.pass" type="password" placeholder="Пароль" style="width:200px">
+            <button @click="createUser" class="xbtn pri"><i class="bx bx-user-plus"></i> Создать аккаунт</button>
+          </div>
+          <div class="text-xs text-stone-400 font-bold">Всего аккаунтов: <span class="text-white">{{adm.users.length}}</span></div>
+        </div>
+
+        <div class="card overflow-x-auto">
+          <table style="width:100%;border-collapse:collapse;font-size:13px;text-align:left">
+            <thead>
+              <tr style="border-bottom:1px solid var(--brd2);color:var(--txt3);font-size:11px;text-transform:uppercase">
+                <th style="padding:14px">Пользователь</th>
+                <th style="padding:14px">Права доступа</th>
+                <th style="padding:14px;text-align:right">Управление</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="u in adm.users" :key="u.username" style="border-bottom:1px solid var(--brd)" class="hover:bg-white/[0.02]">
+                <td style="padding:14px">
+                  <div class="flex items-center gap-3">
+                    <img :src="ava(u.username, u.avatar)" class="w-10 h-10 rounded-full border border-white/10 object-cover">
+                    <div>
+                      <div class="font-bold text-white flex items-center gap-2">
+                        {{u.display_name || u.username}}
+                        <span v-if="u.display_name" class="text-xs text-stone-400 font-normal">(@{{u.username}})</span>
+                        <span v-if="u.is_admin" class="text-[9px] bg-orange-700 text-white font-extrabold px-1.5 py-0.5 rounded">ADMIN</span>
+                      </div>
+                      <div class="text-xs mt-0.5" :style="u.is_online ? 'color:var(--grn)' : 'color:var(--txt3)'">
+                        {{u.is_online ? '● в сети' : '○ не в сети'}}
+                      </div>
+                    </div>
+                  </div>
+                </td>
+                <td style="padding:14px">
+                  <div class="flex flex-wrap gap-x-4 gap-y-2 text-xs">
+                    <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" :checked="!u.is_frozen" @change="updUser(u,'is_frozen',!$event.target.checked)" class="accent-orange-500"> Вход</label>
+                    <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" :checked="u.can_call" @change="updUser(u,'can_call',$event.target.checked)" class="accent-orange-500"> Звонки</label>
+                    <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" :checked="u.can_edit" @change="updUser(u,'can_edit',$event.target.checked)" class="accent-orange-500"> Правка</label>
+                    <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" :checked="u.can_html" @change="updUser(u,'can_html',$event.target.checked)" class="accent-orange-500"> HTML</label>
+                    <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" :checked="u.can_preview" @change="updUser(u,'can_preview',$event.target.checked)" class="accent-orange-500"> Предпросмотр</label>
+                  </div>
+                </td>
+                <td style="padding:14px;text-align:right">
+                  <div class="flex gap-1.5 justify-end">
+                    <button @click="openUserDisplayNameModal(u)" class="xbtn" title="Публичное имя"><i class="bx bx-pencil"></i></button>
+                    <button @click="openApiModal(u.username)" class="xbtn" title="API Токены пользователя" style="border-color:rgba(59,130,246,0.4);color:var(--blu)"><i class="bx bx-code-alt"></i> API</button>
+                    <button @click="openUss(u.username)" class="xbtn" title="Сессии/Устройства"><i class="bx bx-devices"></i></button>
+                    <button @click="openInviteMgr(u.username)" class="xbtn" title="Инвайт-ссылки"><i class="bx bx-link"></i></button>
+                    <button @click="resetPass(u)" class="xbtn" title="Сменить пароль"><i class="bx bx-key"></i></button>
+                    <button @click="confirmKillSess(u.username)" class="xbtn red" title="Завершить сессии"><i class="bx bx-exit"></i></button>
+                    <button v-if="!u.is_admin" @click="confirmDelUser(u.username)" class="xbtn red" title="Удалить аккаунт"><i class="bx bx-trash"></i></button>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 2. ШПИОН ЧАТОВ -->
+      <div v-if="tab==='spy'" class="flex flex-col card !p-0 overflow-hidden relative" style="height:calc(100vh - 84px);">
+        <!-- Верхняя панель шпиона -->
+        <div class="p-3 border-b border-white/10 flex flex-wrap items-center gap-3 bg-[#15110D] flex-shrink-0 z-20">
+          <div class="flex items-center gap-2">
+            <span class="text-xs text-stone-400 font-bold">ДИАЛОГ:</span>
+            <select v-model="spy.u1" @change="loadSpy()" class="font-bold text-orange-400">
+              <option v-for="u in adm.users" :key="u.username" :value="u.username">{{u.username}}</option>
+            </select>
+            <i class="bx bx-transfer text-stone-500 text-lg"></i>
+            <select v-model="spy.u2" @change="loadSpy()" class="font-bold text-orange-400">
+              <option v-for="u in adm.users" :key="u.username" :value="u.username">{{u.username}}</option>
+            </select>
+          </div>
+          
+          <button @click="spySearch.open = !spySearch.open" class="xbtn" :class="spySearch.open ? 'pri' : ''">
+            <i class="bx bx-search"></i> Поиск и дата
+          </button>
+          
+          <div class="text-xs px-3 py-2 bg-[#0e0b09] border border-white/10 rounded-xl font-mono text-stone-400 font-bold">{{spy.msgs.length}} сообщ.</div>
+          <button @click="openInject(null,'before')" class="xbtn pri"><i class="bx bx-plus"></i> Вставить</button>
+          <button @click="confirmWipeSpy" class="xbtn red" title="Очистить весь диалог"><i class="bx bx-trash"></i> Очистить</button>
+        </div>
+
+        <!-- Выпадающая панель поиска и навигации по датам -->
+        <div v-if="spySearch.open" class="spy-search-panel">
+          <div class="flex items-center gap-3">
+            <div class="flex-1 flex items-center bg-[#090706] border border-white/15 rounded-xl px-3 py-1">
+              <i class="bx bx-search text-stone-400 text-lg mr-2"></i>
+              <input v-model="spySearch.q" @input="dSpySearch" placeholder="Поиск в истории переписки..." class="!border-none !p-1.5 flex-1 bg-transparent text-xs">
+              <button v-if="spySearch.q" @click="spySearch.q=''; spySearch.results=[]" class="text-stone-400 hover:text-white p-1"><i class="bx bx-x"></i></button>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="text-xs text-stone-400 font-bold">ДАТА:</span>
+              <input type="date" v-model="spySearch.date" @change="jumpSpyDate" class="text-xs py-1.5">
+            </div>
+            <button @click="spySearch.open=false" class="xbtn !p-2"><i class="bx bx-x text-lg"></i></button>
+          </div>
+
+          <!-- Результаты поиска -->
+          <div v-if="spySearch.results.length" class="max-h-48 overflow-y-auto space-y-1 mt-1 border-t border-white/10 pt-2">
+            <div v-for="res in spySearch.results" :key="res.id" @click="jumpToSpyMsg(res.id)"
+                 class="p-2 rounded-lg bg-black/40 hover:bg-orange-950/40 border border-white/5 cursor-pointer flex items-center justify-between text-xs transition">
+              <div class="truncate mr-3">
+                <b class="text-orange-400 mr-1.5">{{res.sender}}:</b>
+                <span class="text-stone-300">{{res.text || '[Вложение]'}}</span>
+              </div>
+              <span class="text-[10px] font-mono text-stone-500 flex-shrink-0">{{fmtDT(res.timestamp)}}</span>
+            </div>
+          </div>
+          <div v-else-if="spySearch.q && !spySearch.loading" class="text-center py-2 text-xs text-stone-500">Ничего не найдено</div>
+        </div>
+
+        <!-- Фильтры категорий -->
+        <div class="px-3 py-2 border-b border-white/10 flex gap-2 bg-[#100C09] text-xs overflow-x-auto flex-shrink-0">
+          <button v-for="f in ['all','text','image','video','audio','file']" :key="f" @click="spy.filter=f;loadSpy()"
+            class="px-3.5 py-1.5 rounded-lg border transition font-bold"
+            :class="spy.filter===f ? 'bg-orange-950 text-orange-400 border-orange-600' : 'bg-transparent text-stone-400 border-transparent hover:border-white/10'">
+            {{ {'all':'ВСЕ','text':'ТЕКСТ','image':'ФОТО','video':'ВИДЕО','audio':'АУДИО','file':'ФАЙЛЫ'}[f] }}
+          </button>
+        </div>
+
+        <!-- Чат Шпиона -->
+        <div id="spybox" class="flex-1 overflow-y-auto p-4 space-y-2 bg-[#0b0806]" @scroll="onSpyScroll">
+          <div v-if="spy.loadingMore" class="text-center text-xs text-stone-500 py-2"><i class="bx bx-loader-alt bx-spin"></i> Загрузка истории...</div>
+          <div class="sil" @click="openInject(null,'before')"><span class="sil-b">+ ВСТАВИТЬ СООБЩЕНИЕ</span></div>
+
+          <div v-for="m in spyF" :key="m.id" :id="'sm'+m.id" class="flex flex-col" :class="seq(m.sender, spy.u1) ? 'items-end' : 'items-start'">
+            <div class="max-w-[82%] p-3.5 rounded-2xl border transition relative shadow-lg cursor-default"
+                 @contextmenu.prevent="openContextMenu($event, m)"
+                 :class="seq(m.sender, spy.u1) ? 'bg-[#7A2E0E] text-white border-white/10' : 'bg-[#1C1612] text-white border-white/10'">
+              
+              <div class="text-[11px] font-bold text-orange-300 mb-1 flex justify-between gap-4">
+                <span>{{m.sender}}</span>
+                <span class="text-stone-400 font-normal font-mono">{{fmtDT(m.timestamp)}}</span>
+              </div>
+
+              <!-- Вложения -->
+              <div v-if="m.media_url" class="my-2">
+                <div v-if="m.media_url.includes('|')" class="alb">
+                  <template v-for="(u, sIdx) in m.media_url.split('|')">
+                    <img v-if="mt(m,sIdx).includes('image')" :src="u" class="h-28 rounded-lg object-cover cursor-pointer hover:opacity-90" @click="openGallery(u,'img')">
+                    <video v-else-if="mt(m,sIdx).includes('video')" :src="u" class="h-28 rounded-lg bg-black cursor-pointer" controls></video>
+                    <audio v-else-if="mt(m,sIdx).includes('audio')" :src="u" controls class="w-full"></audio>
+                    <a v-else :href="u" download class="p-2.5 bg-black/40 rounded-lg flex items-center gap-2 text-xs"><i class="bx bx-file text-base"></i> {{decodeURIComponent(u.split('/').pop())}}</a>
+                  </template>
+                </div>
+                <div v-else>
+                  <img v-if="m.media_type?.includes('image')" :src="m.media_url" class="max-h-72 rounded-lg object-contain cursor-pointer hover:opacity-90" @click="openGallery(m.media_url,'img')">
+                  <video v-else-if="m.media_type?.includes('video')" :src="m.media_url" class="max-h-72 rounded-lg bg-black" controls></video>
+                  <audio v-else-if="m.media_type?.includes('audio')" :src="m.media_url" controls class="w-full my-1"></audio>
+                  <a v-else :href="m.media_url" download class="p-2.5 bg-black/40 rounded-lg flex items-center gap-2 text-xs"><i class="bx bx-file text-base"></i> {{decodeURIComponent(m.media_url.split('/').pop())}}</a>
+                </div>
+              </div>
+
+              <!-- Звонок -->
+              <div v-if="m.media_type==='call'" v-html="renderCallBlock(m)" class="my-1"></div>
+
+              <!-- Текст -->
+              <div v-else-if="m.text" class="text-sm whitespace-pre-wrap leading-relaxed" v-html="renderMd(m.text)"></div>
+
+              <!-- Нижняя строка -->
+              <div class="mt-2 pt-2 border-t border-white/10 flex items-center justify-between text-xs text-stone-400 gap-3">
+                <button @click.stop="openContextMenu($event, m)" class="text-stone-400 hover:text-white p-1" title="Действия"><i class="bx bx-dots-horizontal-rounded text-base"></i></button>
+                <div class="flex items-center gap-1 font-mono text-[11px]">
+                  <span v-if="m.is_read" class="text-blue-400 font-bold">Прочитано ✓✓</span>
+                  <span v-else-if="m.is_delivered" class="text-stone-400">Доставлено ✓✓</span>
+                  <span v-else class="text-stone-500">Отправлено ✓</span>
+                </div>
+              </div>
+
+              <!-- Форма редактирования текста -->
+              <div v-if="spyEdit&&spyEdit.id===m.id&&spyEdit.mode==='text'" class="mt-2 pt-2 border-t border-white/20">
+                <textarea v-model="spyEdit.val" rows="2" class="w-full mb-2 text-xs"></textarea>
+                <div class="flex gap-2">
+                  <button @click="applySpyText(m)" class="xbtn pri !py-1">OK</button>
+                  <button @click="spyEdit=null" class="xbtn !py-1">Отмена</button>
+                </div>
+              </div>
+
+              <!-- Форма изменения времени -->
+              <div v-if="spyEdit&&spyEdit.id===m.id&&spyEdit.mode==='ts'" class="mt-2 pt-2 border-t border-white/20 flex gap-2 items-center">
+                <input type="datetime-local" v-model="spyEdit.val" class="flex-1 text-xs">
+                <button @click="applySpyTS(m)" class="xbtn pri !py-1">OK</button>
+                <button @click="spyEdit=null" class="xbtn !py-1">X</button>
+              </div>
+            </div>
+            <div class="sil" @click="openInject(m,'after')"><span class="sil-b">+ ВСТАВИТЬ СООБЩЕНИЕ</span></div>
+          </div>
+        </div>
+
+        <!-- Плавающая кнопка возврата вниз -->
+        <button v-if="!spyAtBottom" @click="scrollSpyBottom(true)" class="spy-scroll-down" title="Вниз к свежим сообщениям">
+          <i class="bx bx-chevron-down text-2xl"></i>
+          <span v-if="spyUnreadCount > 0" class="spy-scroll-badge">{{spyUnreadCount}}</span>
+        </button>
+
+        <!-- Отправка сообщений -->
+        <div class="p-3 border-t border-white/10 bg-[#15110D] flex gap-2 items-center flex-shrink-0 z-10">
+          <select v-model="spy.sender" class="font-bold text-xs text-orange-400">
+            <option :value="spy.u1">От: {{spy.u1}}</option>
+            <option :value="spy.u2">От: {{spy.u2}}</option>
+          </select>
+          <input type="file" ref="spyFileRef" class="hidden" @change="uploadSpyF">
+          <button @click="$refs.spyFileRef.click()" class="xbtn" title="Прикрепить файл"><i class="bx bx-paperclip"></i></button>
+          <input v-model="spy.input" @keydown.enter.prevent="sendSpyMsg" placeholder="Отправить сообщение в диалог..." class="flex-1">
+          <button @click="sendSpyMsg" class="xbtn pri"><i class="bx bx-send"></i></button>
+        </div>
+      </div>
+
+      <!-- 3. ФАЙЛЫ И МЕДИА -->
+      <div v-if="tab==='media'" class="space-y-4">
+        <div class="card flex flex-wrap gap-3 items-center justify-between">
+          <div class="flex flex-wrap gap-3 items-center">
+            <input v-model="adm.mQ" placeholder="Поиск по имени файла..." style="width:240px">
+            <select v-model="mediaF.user" @change="loadMedia()">
+              <option value="">Все пользователи</option>
+              <option v-for="u in adm.users" :key="u.username" :value="u.username">{{u.username}}</option>
+            </select>
+            <select v-if="mediaF.user" v-model="mediaF.dir" @change="loadMedia()"><option value="sent">Отправленные</option><option value="recv">Полученные</option><option value="any">Все в диалогах</option></select>
+            <select v-model="adm.mSort" @change="loadMedia()">
+              <option value="td">Сначала новые</option>
+              <option value="ta">Сначала старые</option>
+              <option value="sd">Сначала тяжёлые</option>
+              <option value="sa">Сначала лёгкие</option>
+            </select>
+          </div>
+          <button v-if="selM.length" @click="confirmDelMedia" class="xbtn red"><i class="bx bx-trash"></i> Удалить выбранные ({{selM.length}})</button>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+          <div v-for="m in sortedM" :key="m.url" class="card !p-3 flex gap-3 items-center relative hover:border-orange-500/40 transition">
+            <input type="checkbox" :value="m.url" v-model="selM" class="accent-orange-500 w-4 h-4 cursor-pointer">
+            <div class="w-16 h-16 rounded-xl bg-black border border-white/10 flex items-center justify-center overflow-hidden flex-shrink-0 cursor-pointer" @click="jumpSpy(m)" title="Нажмите, чтобы перейти к сообщению">
+              <img v-if="/\.(jpg|jpeg|png|gif|webp)$/i.test(m.name)" :src="m.url" class="w-full h-full object-cover">
+              <i v-else-if="/\.(mp4|webm|mov)$/i.test(m.name)" class="bx bx-video text-blue-400 text-2xl"></i>
+              <i v-else-if="/\.(mp3|ogg|wav|m4a)$/i.test(m.name)" class="bx bx-music text-orange-400 text-2xl"></i>
+              <i v-else class="bx bx-file text-stone-400 text-2xl"></i>
+            </div>
+            <div class="min-w-0 flex-1">
+              <div class="font-bold text-xs text-white truncate cursor-pointer hover:text-orange-400" @click="jumpSpy(m)" :title="m.name">{{decodeURIComponent(m.name)}}</div>
+              <div class="text-[11px] text-stone-400 mt-1 flex items-center gap-1.5">
+                <span class="text-orange-300 font-bold">{{m.sender}}</span> ➔ <span>{{m.receiver}}</span>
+              </div>
+              <div class="text-[10px] text-stone-500 font-mono mt-1 flex justify-between">
+                <span>{{fmtB(m.size)}}</span>
+                <span>{{fmtDT(m.time)}}</span>
+              </div>
+            </div>
+            <div class="flex flex-col gap-1">
+              <button @click="jumpSpy(m)" class="p-1.5 text-stone-400 hover:text-orange-400" title="Перейти к сообщению в чате"><i class="bx bx-message-square-dots text-lg"></i></button>
+              <a :href="m.url" download class="p-1.5 text-stone-400 hover:text-white" title="Скачать"><i class="bx bx-download text-lg"></i></a>
+            </div>
+          </div>
+        </div>
+        <div v-if="mediaF.hasMore" class="text-center pt-4">
+          <button data-auto @click="loadMedia(true)" class="xbtn pri">Загрузить ещё файлы</button>
+        </div>
+      </div>
+
+      <!-- 4. ЗВОНКИ -->
+      <div v-if="tab==='calls'" class="space-y-4">
+        <div class="card flex flex-wrap gap-2.5 items-center">
+          <select v-model="callF.u1" @change="loadCalls()" class="w-full sm:w-auto">
+            <option value="">Все участники</option>
+            <option v-for="u in adm.users" :key="u.username" :value="u.username">{{u.username}}</option>
+          </select>
+          <div class="flex items-center gap-2 w-full sm:w-auto">
+            <input type="date" v-model="callF.from" @change="loadCalls()" class="flex-1 sm:w-auto text-xs py-2">
+            <span class="text-stone-500 shrink-0">—</span>
+            <input type="date" v-model="callF.to" @change="loadCalls()" class="flex-1 sm:w-auto text-xs py-2">
+          </div>
+          <button v-if="callF.u1||callF.from||callF.to" @click="callF.u1='';callF.from='';callF.to='';loadCalls()" class="xbtn w-full sm:w-auto justify-center">Сбросить</button>
+        </div>
+
+        <div class="space-y-3">
+          <div v-for="cl in adm.calls" :key="cl.id" class="card flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div class="flex items-start gap-3 flex-1 min-w-0">
+              <div class="w-11 h-11 rounded-2xl bg-black/50 border border-white/10 flex items-center justify-center text-xl flex-shrink-0"
+                   :class="cl.status==='active'||cl.status==='answered' ? 'text-red-400 animate-pulse' : 'text-stone-400'">
+                <i class="bx" :class="cl.is_video ? 'bx-video' : 'bx-phone'"></i>
+              </div>
+              <div class="flex-1 min-w-0">
+                <div class="font-bold text-sm text-white flex items-center gap-2">
+                  <span class="text-orange-400">{{cl.caller}}</span> <i class="bx bx-right-arrow-alt text-stone-500"></i> <span class="text-orange-400">{{cl.target}}</span>
+                  <span v-if="cl.status==='active'||cl.status==='answered'" class="text-[10px] bg-red-950 text-red-400 border border-red-800 px-2 py-0.5 rounded-md font-extrabold">АКТИВЕН</span>
+                </div>
+                <!-- Аккуратный перенос дат без разрыва строк -->
+                <div class="text-xs text-stone-400 font-mono mt-1 flex flex-wrap gap-x-3 gap-y-0.5 items-center">
+                  <span>Старт: {{fmtDT(cl.started_at)}}</span>
+                  <span v-if="cl.ended_at">Конец: {{fmtDT(cl.ended_at)}}</span>
+                  <span class="text-orange-300 font-bold">Длительность: {{fmtSec(callDur(cl))}}</span>
+                </div>
+                <div v-if="cl.conn_type" class="text-[11px] text-stone-500 mt-1 font-mono break-all">
+                  {{cl.conn_type}} [{{cl.local_ip || '...'}} ↔ {{cl.remote_ip || '...'}}]
+                </div>
+
+                <!-- Двухканальный плеер звонка с видимыми именами и адаптивным слайдером -->
+                <div v-if="cl.caller_audio || cl.target_audio" class="dp-player w-full max-w-full" @click.stop>
+                  <!-- Общий мастер-ползунок -->
+                  <div class="flex items-center gap-2 mb-2">
+                    <div :id="'mbtn_adm_'+cl.call_id" class="dp-master-btn shrink-0" :onclick="`CallPlayerManager.toggle('adm_${cl.call_id}', ${callDur(cl)})`" title="Воспроизвести обе дорожки синхронно">
+                      <i class="bx bx-play text-xl ml-0.5"></i>
+                    </div>
+                    <div :id="'cur_adm_'+cl.call_id" class="text-xs font-mono font-bold text-stone-300 shrink-0">00:00</div>
+                    <input type="range" :id="'slider_adm_'+cl.call_id" class="dp-slider min-w-0" value="0" :oninput="`CallPlayerManager.seek('adm_${cl.call_id}', this.value)`">
+                    <div :id="'max_adm_'+cl.call_id" class="text-xs font-mono text-stone-400 shrink-0">{{fmtSec(callDur(cl))}}</div>
+                  </div>
+
+                  <!-- Дорожка Caller (имя больше НЕ исчезает благодаря shrink-0) -->
+                  <div v-if="cl.caller_audio" class="flex items-center gap-2 pt-2 border-t border-white/10 text-xs">
+                    <div :id="'c_btn_adm_'+cl.call_id" class="dp-mini-btn shrink-0" :onclick="`CallPlayerManager.toggleSingle('adm_${cl.call_id}', 'c_aud_adm_${cl.call_id}', ${callDur(cl)})`">
+                      <i class="bx bx-play"></i>
+                    </div>
+                    <span class="font-bold text-orange-300 text-[11px] shrink-0 truncate w-20" :title="cl.caller">{{cl.caller}}</span>
+                    <input type="range" :id="'ms1_adm_'+cl.call_id" class="dp-slider min-w-0" value="0" :oninput="`CallPlayerManager.seekSingle('adm_${cl.call_id}', 'c_aud_adm_${cl.call_id}', this.value, ${callDur(cl)})`">
+                    <div class="flex items-center shrink-0">
+                      <a :href="cl.caller_audio" download class="text-stone-400 hover:text-white p-1" title="Скачать дорожку"><i class="bx bx-download text-sm"></i></a>
+                      <button @click="confirmDeleteCallAudio(cl.call_id, 'caller', cl.caller_audio)" class="text-red-400 hover:text-red-300 p-1" title="Удалить дорожку"><i class="bx bx-trash text-sm"></i></button>
+                    </div>
+                    <audio :id="'c_aud_adm_'+cl.call_id" :src="cl.caller_audio" class="dp-audio" preload="none"></audio>
+                  </div>
+
+                  <!-- Дорожка Target -->
+                  <div v-if="cl.target_audio" class="flex items-center gap-2 mt-1.5 text-xs">
+                    <div :id="'t_btn_adm_'+cl.call_id" class="dp-mini-btn shrink-0" :onclick="`CallPlayerManager.toggleSingle('adm_${cl.call_id}', 't_aud_adm_${cl.call_id}', ${callDur(cl)})`">
+                      <i class="bx bx-play"></i>
+                    </div>
+                    <span class="font-bold text-stone-300 text-[11px] shrink-0 truncate w-20" :title="cl.target">{{cl.target}}</span>
+                    <input type="range" :id="'ms2_adm_'+cl.call_id" class="dp-slider min-w-0" value="0" :oninput="`CallPlayerManager.seekSingle('adm_${cl.call_id}', 't_aud_adm_${cl.call_id}', this.value, ${callDur(cl)})`">
+                    <div class="flex items-center shrink-0">
+                      <a :href="cl.target_audio" download class="text-stone-400 hover:text-white p-1" title="Скачать дорожку"><i class="bx bx-download text-sm"></i></a>
+                      <button @click="confirmDeleteCallAudio(cl.call_id, 'target', cl.target_audio)" class="text-red-400 hover:text-red-300 p-1" title="Удалить дорожку"><i class="bx bx-trash text-sm"></i></button>
+                    </div>
+                    <audio :id="'t_aud_adm_'+cl.call_id" :src="cl.target_audio" class="dp-audio" preload="none"></audio>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div v-if="cl.status==='active'||cl.status==='answered'">
+              <button @click="confirmEndAdminCall(cl.call_id)" class="xbtn red"><i class="bx bx-phone-off"></i> Разъединить</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5. ОБНОВЛЕНИЕ ANDROID (APK) -->
+      <div v-if="tab==='apk'" class="space-y-6 max-w-2xl">
+        <div class="card space-y-5">
+          <div>
+            <div class="text-base font-bold text-white flex items-center gap-2">
+              <i class="bx bxl-android text-2xl text-emerald-400"></i> Управление обновлением Android (APK)
+            </div>
+            <div class="text-xs text-stone-400 mt-1">Клиенты проверяют наличие новой версии и скачивают её автоматически с проверкой целостности.</div>
+          </div>
+
+          <!-- Drag & Drop зона -->
+          <input type="file" ref="apkFileRef" accept=".apk" class="hidden" @change="onApkSelected">
+          <div class="drop-zone"
+               @dragover.prevent="$event.currentTarget.classList.add('drag-over')"
+               @dragleave="$event.currentTarget.classList.remove('drag-over')"
+               @drop.prevent="onApkDropped"
+               @click="$refs.apkFileRef.click()">
+            <i class="bx bx-cloud-upload text-4xl text-orange-400 mb-2"></i>
+            <div class="font-bold text-sm text-white">Перетащите сюда .apk файл или нажмите для выбора</div>
+            <div class="text-xs text-stone-500 mt-1">SHA-256 хэш рассчитается автоматически прямо в браузере</div>
+          </div>
+
+          <!-- Индикатор расчета хэша -->
+          <div v-if="isHashingApk" class="p-4 bg-orange-950/30 border border-orange-800 rounded-xl flex items-center gap-3 text-xs text-orange-300">
+            <i class="bx bx-loader-alt bx-spin text-xl"></i>
+            <span>Вычисление SHA-256 хэша файла... Пожалуйста, подождите.</span>
+          </div>
+
+          <div class="space-y-3 pt-2">
+            <div>
+              <label class="text-xs font-bold text-stone-300 block mb-1">Версия обновления (например, 2.6.4):</label>
+              <input v-model="srv.apkVersion" placeholder="Оставьте пустым для отключения обновлений" class="w-full">
+            </div>
+
+            <div>
+              <label class="text-xs font-bold text-stone-300 block mb-1">URL адрес APK файла:</label>
+              <input v-model="srv.apkUrl" placeholder="https://... или /media/..." class="w-full font-mono text-xs">
+            </div>
+
+            <div>
+              <label class="text-xs font-bold text-stone-300 block mb-1">Контрольный SHA-256 хэш:</label>
+              <div class="flex gap-2">
+                <input v-model="srv.apkHash" placeholder="Рассчитывается автоматически при выборе файла..." class="w-full font-mono text-xs">
+                <button v-if="srv.apkHash" @click="copyTxt(srv.apkHash)" class="xbtn" title="Копировать хэш"><i class="bx bx-copy"></i></button>
+              </div>
+            </div>
+          </div>
+
+          <button @click="saveSrv" class="xbtn pri !w-full justify-center !py-3 font-bold text-sm">
+            <i class="bx bx-check-double text-lg"></i> Сохранить и опубликовать обновление
+          </button>
+        </div>
+      </div>
+
+      <!-- 6. ЭКСПОРТ ЧАТОВ -->
+      <div v-if="tab==='export'" class="space-y-4 max-w-xl">
+        <div class="card space-y-4">
+          <div class="font-bold text-white text-base">Экспорт переписок в оффлайн HTML-архив</div>
+          <div class="flex gap-4 text-xs font-bold">
+            <label class="flex items-center gap-1.5 cursor-pointer"><input type="radio" value="one" v-model="exp.mode" class="accent-orange-500"> Один диалог</label>
+            <label class="flex items-center gap-1.5 cursor-pointer"><input type="radio" value="multi" v-model="exp.mode" @change="openExport('multi')" class="accent-orange-500"> Несколько диалогов</label>
+          </div>
+
+          <div v-if="exp.mode==='one'" class="flex gap-2 items-center">
+            <select v-model="spy.u1" class="flex-1 font-bold">
+              <option v-for="u in adm.users" :key="u.username" :value="u.username">{{u.username}}</option>
+            </select>
+            <span>↔</span>
+            <select v-model="spy.u2" class="flex-1 font-bold">
+              <option v-for="u in adm.users" :key="u.username" :value="u.username">{{u.username}}</option>
+            </select>
+          </div>
+
+          <div v-else class="space-y-2">
+            <label class="flex items-center gap-2 cursor-pointer text-xs font-bold text-white"><input type="checkbox" v-model="exp.all" class="accent-orange-500"> Все пары ({{exp.pairs.length}})</label>
+            <div v-if="!exp.all" class="max-h-48 overflow-y-auto border border-white/10 rounded-xl p-2 space-y-1 bg-[#100C09]">
+              <label v-for="p in exp.pairs" :key="p.a+'|'+p.b" class="flex items-center gap-2 text-xs p-2 hover:bg-white/5 rounded-lg cursor-pointer">
+                <input type="checkbox" v-model="exp.sel[p.a+'\u0000'+p.b]" class="accent-orange-500">
+                <span class="font-bold text-white">{{p.a}} ↔ {{p.b}}</span>
+                <span class="text-stone-500 ml-auto font-mono">{{p.count}} сообщ.</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="space-y-2 text-xs">
+            <div class="font-bold text-stone-300">Период:</div>
+            <div class="flex gap-3">
+              <label class="flex items-center gap-1.5 cursor-pointer"><input type="radio" value="all" v-model="exp.periodMode" class="accent-orange-500"> За всё время</label>
+              <label class="flex items-center gap-1.5 cursor-pointer"><input type="radio" value="range" v-model="exp.periodMode" class="accent-orange-500"> Выбрать даты</label>
+            </div>
+            <div v-if="exp.periodMode==='range'" class="flex gap-2 items-center pt-1">
+              <input type="date" v-model="exp.from">
+              <span>—</span>
+              <input type="date" v-model="exp.to">
+            </div>
+          </div>
+
+          <button @click="startExport" class="xbtn pri !w-full justify-center !py-3 font-bold"><i class="bx bx-archive-in text-lg"></i> Собрать ZIP-архив</button>
+        </div>
+      </div>
+
+      <!-- 7. РЕЗЕРВНЫЕ КОПИИ -->
+      <div v-if="tab==='backup'" class="space-y-4">
+        <div class="card flex flex-wrap gap-3 items-center justify-between">
+          <div class="flex gap-2">
+            <button @click="makeBackup" :disabled="!!bk.running||bk.restoring" class="xbtn pri"><i class="bx bx-plus-circle"></i> Создать бекап</button>
+            <label class="xbtn cursor-pointer"><i class="bx bx-upload"></i> Импортировать ZIP<input type="file" accept=".zip" @change="pickImport" class="hidden"></label>
+          </div>
+          <div style="font-size:12px;color:var(--txt3)">Бекап сохраняет базу SQLite, все загруженные файлы и код сервера</div>
+        </div>
+
+        <div v-if="bk.running" class="card bg-orange-950/30 border-orange-800 space-y-2">
+          <div class="flex justify-between items-center text-xs text-orange-200 font-bold">
+            <span>{{bk.running.phase==='snapshot' ? 'Снимок базы данных...' : 'Упаковка файлов в архив...'}}</span>
+            <span>{{bk.running.pct}}%</span>
+          </div>
+          <div class="w-full bg-black/50 h-2.5 rounded-full overflow-hidden">
+            <div class="bg-gradient-to-r from-orange-600 to-amber-500 h-full transition-all duration-300" :style="{width: bk.running.pct+'%'}"></div>
+          </div>
+        </div>
+
+        <div class="space-y-2">
+          <div v-for="b in bk.items" :key="b.name" class="card !p-3.5 flex items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+              <i class="bx bx-archive text-2xl text-orange-400"></i>
+              <div>
+                <div class="font-bold text-sm text-white">{{bkName(b.name)}}</div>
+                <div class="text-xs text-stone-500 font-mono">{{b.name}} · {{bkSize(b.size)}}</div>
+              </div>
+            </div>
+            <div class="flex gap-2">
+              <button @click="dlBackup(b.name)" class="xbtn"><i class="bx bx-download"></i> Скачать</button>
+              <button @click="askRestore(b.name)" class="xbtn red"><i class="bx bx-history"></i> Восстановить</button>
+              <button @click="confirmDelBackup(b.name)" class="xbtn red"><i class="bx bx-trash"></i></button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 8. ПАРАМЕТРЫ СЕРВЕРА -->
+      <div v-if="tab==='server'" class="card max-w-xl space-y-5">
+        <div class="font-bold text-white text-base">Глобальные параметры системы</div>
+        <div>
+          <label class="text-xs text-stone-400 block mb-1">Максимальный размер вложения (МБ)</label>
+          <input type="number" v-model.number="srv.maxMB" class="w-full font-bold">
+        </div>
+        <div>
+          <label class="text-xs text-stone-400 block mb-1">Срок жизни авторизации (дней, 0 = бессрочно)</label>
+          <input type="number" v-model.number="srv.sessionMaxDays" class="w-full font-bold">
+        </div>
+        <div class="flex items-center justify-between py-2 border-t border-white/10">
+          <div>
+            <div class="text-sm font-bold text-white">Автоматическая запись звонков</div>
+            <div class="text-xs text-stone-400">Записывать аудио с обеих сторон при разговорах</div>
+          </div>
+          <label class="tog"><input type="checkbox" v-model="srv.recordCalls"><div class="tog-t"></div><div class="tog-d"></div></label>
+        </div>
+
+        <button @click="saveSrv" class="xbtn pri !w-full justify-center !py-3 font-bold text-sm">Сохранить параметры</button>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- КОНТЕКСТНОЕ МЕНЮ ШПИОНА -->
+  <div v-if="spyCtx.show" :style="{top: spyCtx.y + 'px', left: spyCtx.x + 'px'}" class="ctx-menu" @click.stop>
+    <button @click="openSpyEditText(spyCtx.msg)" class="ctx-item"><i class="bx bx-pencil text-amber-400"></i> Редактировать текст</button>
+    <button @click="openRepl(spyCtx.msg); spyCtx.show=false" class="ctx-item"><i class="bx bx-image-alt text-stone-300"></i> Заменить медиа</button>
+    <button @click="openSpyEditTS(spyCtx.msg)" class="ctx-item"><i class="bx bx-time text-orange-400"></i> Изменить дату/время</button>
+    <button @click="openInject(spyCtx.msg, 'before'); spyCtx.show=false" class="ctx-item"><i class="bx bx-plus-circle text-orange-400"></i> Вставить до этого</button>
+    <button @click="openInject(spyCtx.msg, 'after'); spyCtx.show=false" class="ctx-item"><i class="bx bx-plus-circle text-orange-400"></i> Вставить после этого</button>
+    <button @click="copyTxt(spyCtx.msg.text||''); spyCtx.show=false" class="ctx-item"><i class="bx bx-copy text-stone-400"></i> Копировать текст</button>
+    <div class="ctx-divider"></div>
+    <button @click="confirmDelSpyMsg(spyCtx.msg); spyCtx.show=false" class="ctx-item danger"><i class="bx bx-trash"></i> Удалить сообщение</button>
+  </div>
+
+  <!-- МОДАЛКА: ЕДИНЫЙ ДИАЛОГ ПОДТВЕРЖДЕНИЯ ДЕЙСТВИЙ -->
+  <div v-if="confirmModal.show" class="modal-overlay" @click.self="confirmModal.show=false">
+    <div class="modal p-6 space-y-4 max-w-sm">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0"
+             :class="confirmModal.danger ? 'bg-red-950 text-red-400 border border-red-800' : 'bg-orange-950 text-orange-400 border border-orange-800'">
+          <i class="bx text-2xl" :class="confirmModal.danger ? 'bx-error-circle' : 'bx-help-circle'"></i>
+        </div>
+        <div>
+          <div class="font-bold text-white text-base">{{confirmModal.title}}</div>
+          <div class="text-xs text-stone-400 mt-0.5 leading-relaxed">{{confirmModal.message}}</div>
+        </div>
+      </div>
+      <div class="flex gap-2 justify-end pt-2">
+        <button @click="confirmModal.show=false" class="xbtn">Отмена</button>
+        <button @click="confirmModalAction" class="xbtn" :class="confirmModal.danger ? 'red' : 'pri'">
+          {{confirmModal.actionText}}
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- МОДАЛКА: API ТОКЕНЫ ПОЛЬЗОВАТЕЛЯ -->
+  <div v-if="apiModal.show" class="modal-overlay" @click.self="apiModal.show=false">
+    <div class="modal p-6 space-y-4 max-h-[85vh] flex flex-col">
+      <div class="flex justify-between items-center pb-2 border-b border-white/10">
+        <div>
+          <div class="font-bold text-white text-base flex items-center gap-2">
+            <i class="bx bx-code-alt text-xl text-blue-400"></i> API Ключи: <span class="text-orange-400">{{apiModal.user}}</span>
+          </div>
+          <div class="text-xs text-stone-400 mt-0.5">Внешние ключи доступа для ботов и скриптов</div>
+        </div>
+        <button @click="apiModal.show=false" class="xbtn !p-1.5"><i class="bx bx-x text-lg"></i></button>
+      </div>
+
+      <div class="flex gap-2">
+        <button @click="createApiTokenForUser(apiModal.user)" class="xbtn pri !w-full justify-center py-2.5">
+          <i class="bx bx-plus-circle text-base"></i> Сгенерировать новый ключ
+        </button>
+      </div>
+
+      <!-- Отображение свежесозданного токена -->
+      <div v-if="apiModal.lastTok" class="p-3.5 bg-orange-950/40 border border-orange-600 rounded-xl space-y-1.5">
+        <div class="text-[11px] font-bold text-orange-400 uppercase tracking-wider">Новый API ключ готов:</div>
+        <div class="flex gap-2 items-center">
+          <input :value="apiModal.lastTok" readonly class="w-full font-mono text-xs text-orange-200 select-all !py-2 bg-black/50">
+          <button @click="copyTxt(apiModal.lastTok)" class="xbtn pri !py-2" title="Скопировать"><i class="bx bx-copy"></i></button>
+        </div>
+      </div>
+
+      <!-- Список активных токенов -->
+      <div class="overflow-y-auto flex-1 space-y-2">
+        <div v-if="!apiModal.tokens.length" class="text-center py-8 text-xs text-stone-500">
+          У пользователя пока нет API токенов
+        </div>
+        <div v-for="t in apiModal.tokens" :key="t.token" class="p-3 bg-black/40 rounded-xl border border-white/5 text-xs flex justify-between items-center gap-3">
+          <div class="min-w-0 flex-1">
+            <div class="font-mono text-stone-200 truncate select-all">{{t.token}}</div>
+            <div class="text-[10px] text-stone-500 font-mono mt-1">
+              Создан: {{fmtDT(t.created_at)}} · Активность: {{fmtDT(t.last_active)}}
+            </div>
+          </div>
+          <div class="flex gap-1 flex-shrink-0">
+            <button @click="copyTxt(t.token)" class="xbtn !p-1.5" title="Скопировать"><i class="bx bx-copy"></i></button>
+            <button @click="confirmRevokeApiToken(t.token)" class="xbtn red !p-1.5" title="Отозвать"><i class="bx bx-trash"></i></button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- МОДАЛКА: Смена публичного имени -->
+  <div v-if="userDisplayNameModal.show" class="modal-overlay" @click.self="userDisplayNameModal.show=false">
+    <div class="modal p-5 space-y-4">
+      <div class="font-bold text-white text-base">Публичное имя: {{userDisplayNameModal.username}}</div>
+      <input v-model="userDisplayNameModal.displayName" placeholder="Имя, видимое всем собеседникам..." class="w-full">
+      <div class="flex gap-2 justify-end">
+        <button @click="userDisplayNameModal.show=false" class="xbtn">Отмена</button>
+        <button @click="saveUserDisplayName" class="xbtn pri">Сохранить</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- МОДАЛКА: Сессии -->
+  <div v-if="ussModal.show" class="modal-overlay" @click.self="ussModal.show=false">
+    <div class="modal p-5 space-y-4 max-h-[80vh] flex flex-col">
+      <div class="font-bold text-white text-base flex justify-between items-center">
+        <span>Сессии и подключения: {{ussModal.user}}</span>
+        <button @click="confirmKillAllUss" class="xbtn red !py-1 text-xs">Сбросить все</button>
+      </div>
+      <div class="overflow-y-auto flex-1 space-y-2">
+        <div v-for="s in ussModal.sessions" :key="s.token" class="p-3 bg-black/40 rounded-xl border border-white/5 text-xs flex justify-between items-center">
+          <div>
+            <div class="font-bold text-white flex items-center gap-2">
+              {{s.device}} / {{s.browser}}
+              <span v-if="s.is_api_token || (s.device && s.device.includes('API'))" class="text-[9px] bg-blue-950 text-blue-400 border border-blue-800 px-1.5 py-0.5 rounded font-bold">API</span>
+            </div>
+            <div class="text-stone-400 font-mono text-[11px] mt-1">IP: {{s.ip || '—'}}</div>
+            <div class="text-stone-500 font-mono text-[10px]">Активность: {{fmtDT(s.last_active)}}</div>
+          </div>
+          <button @click="confirmKillOne(s.token)" class="xbtn red !py-1"><i class="bx bx-trash"></i></button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- МОДАЛКА: Инвайты -->
+  <div v-if="inviteMgr.show" class="modal-overlay" @click.self="inviteMgr.show=false">
+    <div class="modal p-5 space-y-4 max-h-[85vh] flex flex-col">
+      <div class="font-bold text-white text-base">Инвайты: {{inviteMgr.user}}</div>
+      <button @click="createInvite" class="xbtn pri !w-full justify-center py-2.5">+ Создать одноразовый инвайт</button>
+      <div class="overflow-y-auto flex-1 space-y-2">
+        <div v-for="inv in inviteMgr.list" :key="inv.id" class="p-3 bg-black/40 rounded-xl border border-white/5 text-xs flex justify-between items-center">
+          <div>
+            <div class="font-mono font-bold text-orange-400 text-sm">{{inv.code}}</div>
+            <div class="text-stone-400 text-[11px] mt-0.5">Использований: {{inv.used_count}} из {{inv.max_uses}}</div>
+          </div>
+          <button @click="confirmDeleteInvite(inv.id)" class="xbtn red !py-1"><i class="bx bx-trash"></i></button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- МОДАЛКА: Вставка сообщения -->
+  <div v-if="inj.show" class="modal-overlay" @click.self="inj.show=false">
+    <div class="modal p-5 space-y-3">
+      <div class="font-bold text-white text-base">Вставить сообщение в историю</div>
+      <select v-model="inj.sender" class="w-full font-bold">
+        <option :value="spy.u1">{{spy.u1}}</option>
+        <option :value="spy.u2">{{spy.u2}}</option>
+      </select>
+      <input type="datetime-local" v-model="inj.ts" class="w-full text-xs">
+      <textarea v-model="inj.text" placeholder="Текст сообщения..." rows="3" class="w-full"></textarea>
+      <input type="file" @change="e=>inj.file=e.target.files[0]" class="text-xs text-stone-400">
+      <div class="flex gap-2 justify-end pt-2">
+        <button @click="inj.show=false" class="xbtn">Отмена</button>
+        <button @click="doInject" class="xbtn pri">Вставить</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- МОДАЛКА: Замена медиа -->
+  <div v-if="repl.show" class="modal-overlay" @click.self="repl.show=false">
+    <div class="modal p-5 space-y-3">
+      <div class="font-bold text-white text-base">Заменить файл сообщения</div>
+      <input type="file" @change="doRepl" multiple class="text-xs text-stone-400">
+      <div class="flex gap-2 justify-end pt-2">
+        <button @click="repl.show=false" class="xbtn">Закрыть</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- МОДАЛКА: Живой прогресс сборки экспорта -->
+  <div v-if="exp.phase === 'run' || exp.phase === 'done' || exp.phase === 'err'" class="modal-overlay">
+    <div class="modal p-6 space-y-5 text-center max-w-md">
+      <div v-if="exp.phase === 'run'" class="space-y-4">
+        <i class="bx bx-loader-alt bx-spin text-5xl text-orange-500 inline-block"></i>
+        <div class="text-lg font-black text-white">СБОРКА АРХИВА ЭКСПОРТА...</div>
+        
+        <div class="text-xs text-stone-300 font-mono min-h-[36px]">
+          <template v-if="exp.st && exp.st.phase === 'pack'">
+            Упаковка файлов в ZIP: {{exp.st.files_done}} / {{exp.st.files_total}}
+            <div v-if="exp.st.current" class="text-orange-400 truncate text-[11px] mt-1">«{{exp.st.current}}»</div>
+          </template>
+          <template v-else-if="exp.st">
+            Сканирование базы: {{exp.st.msgs_done}} / {{exp.st.msgs_total}} сообщений
+          </template>
+          <template v-else>
+            Подготовка задач экспорта...
+          </template>
+        </div>
+
+        <div class="xbar">
+          <i :style="{width: Math.max(4, exp.st ? exp.st.pct : 0)+'%'}"></i>
+        </div>
+        <div class="font-mono text-sm font-bold text-orange-400">{{exp.st ? exp.st.pct : 0}}%</div>
+
+        <button @click="cancelExport" class="xbtn red !w-full justify-center py-2.5">Отменить сборку</button>
+      </div>
+
+      <div v-else-if="exp.phase === 'done'" class="space-y-4">
+        <i class="bx bx-check-circle text-5xl text-emerald-400 inline-block"></i>
+        <div class="text-lg font-black text-white">АРХИВ ГОТОВ!</div>
+        <div class="text-xs text-stone-400">Скачивание архива запущено автоматически.</div>
+        <div class="flex gap-2">
+          <button @click="downloadExport" class="xbtn flex-1 justify-center py-2.5"><i class="bx bx-download"></i> Скачать снова</button>
+          <button @click="exp.phase = 'cfg'" class="xbtn pri flex-1 justify-center py-2.5">Готово</button>
+        </div>
+      </div>
+
+      <div v-else class="space-y-4">
+        <i class="bx bx-error-circle text-5xl text-red-500 inline-block"></i>
+        <div class="text-lg font-black text-white">ОШИБКА ЭКСПОРТА</div>
+        <div class="text-xs text-red-400">{{exp.err || 'Сбой на сервере'}}</div>
+        <button @click="exp.phase = 'cfg'" class="xbtn pri !w-full justify-center py-2.5">Вернуться</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ПОЛНОЭКРАННЫЙ ПРОГРЕСС ЗАГРУЗКИ APK -->
+  <div v-if="uploadingApk" class="fixed inset-0 z-[9999] bg-black/90 backdrop-blur-md flex flex-col items-center justify-center p-6">
+    <div class="text-2xl font-black text-white mb-2 tracking-wider">ЗАГРУЗКА ОБНОВЛЕНИЯ НА СЕРВЕР...</div>
+    <div class="text-xs text-stone-400 mb-6 font-mono">{{apkUploadStatus}}</div>
+    <div class="w-full max-w-md bg-stone-900 h-3.5 rounded-full overflow-hidden border border-white/20 mb-3 shadow-[0_0_20px_rgba(249,115,22,0.3)]">
+      <div class="bg-gradient-to-r from-orange-600 via-amber-500 to-orange-400 h-full transition-all duration-200" :style="{width: upProg+'%'}"></div>
+    </div>
+    <div class="text-orange-400 font-mono font-bold text-lg">{{upProg}}%</div>
+  </div>
+
+  <!-- ЛАЙТБОКС -->
+  <div v-if="gallery.show" class="lb-overlay" @click.self="galleryClose">
+    <button class="lb-close" @click="galleryClose"><i class="bx bx-x"></i></button>
+    <img v-if="gallery.type==='img'" :src="gallery.url" class="max-w-[90vw] max-h-[85vh] object-contain rounded-xl shadow-2xl">
+    <video v-else-if="gallery.type==='video'" :src="gallery.url" controls autoplay class="max-w-[90vw] max-h-[85vh] rounded-xl shadow-2xl"></video>
+  </div>
+
+</div>
+
+<script>
+const seq = (a, b) => !!(a && b && String(a).toLowerCase() === String(b).toLowerCase());
+const pad = n => String(n).padStart(2, '0');
+const toDate = iso => { if (!iso) return null; const d = new Date(iso.replace(' ', 'T') + (iso.length > 10 && !iso.includes('+') && !iso.includes('Z') ? 'Z' : '')); return isNaN(d) ? null : d; };
+const fmtDT = iso => { const d = toDate(iso); return d ? d.toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : ''; };
+const fmtSec = sec => { const m = Math.floor(sec / 60).toString().padStart(2, '0'); const s = Math.floor(sec % 60).toString().padStart(2, '0'); return `${m}:${s}`; };
+const fmtB = b => { if (!+b) return '0 B'; const k = 1024, s = ['B', 'KB', 'MB', 'GB'], i = Math.floor(Math.log(b) / Math.log(k)); return `${parseFloat((b / Math.pow(k, i)).toFixed(2))} ${s[i]}`; };
+const dtL = iso => { const d = toDate(iso); return d ? `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}` : ''; };
+
+window.CallPlayerManager = {
+  activeId: null,
+  rafId: null,
+  durations: {},
+
+  toggle(callId, knownDurSec) {
+    if (this.activeId && this.activeId !== callId) this.stopAll();
+    if (knownDurSec) this.durations[callId] = knownDurSec;
+    
+    const a1 = document.getElementById(`c_aud_${callId}`);
+    const a2 = document.getElementById(`t_aud_${callId}`);
+    if (!a1 && !a2) return;
+
+    const isPlaying = (a1 && !a1.paused) || (a2 && !a2.paused);
+    if (isPlaying) {
+      if (a1) a1.pause();
+      if (a2) a2.pause();
+      this._uiState(callId, false);
+      cancelAnimationFrame(this.rafId);
+      this.activeId = null;
+    } else {
+      this.activeId = callId;
+      const p1 = a1 ? a1.currentTime : 0;
+      const p2 = a2 ? a2.currentTime : 0;
+      const maxP = Math.max(p1, p2);
+      if (a1) { a1.currentTime = maxP; a1.play().catch(()=>{}); }
+      if (a2) { a2.currentTime = maxP; a2.play().catch(()=>{}); }
+      this._uiState(callId, true);
+      this._loop(callId);
+    }
+  },
+
+  toggleSingle(callId, targetId, knownDurSec) {
+    if (knownDurSec) this.durations[callId] = knownDurSec;
+    const audio = document.getElementById(targetId);
+    if (!audio) return;
+
+    const a1 = document.getElementById(`c_aud_${callId}`);
+    const a2 = document.getElementById(`t_aud_${callId}`);
+    if (a1 && a1.id !== targetId) a1.pause();
+    if (a2 && a2.id !== targetId) a2.pause();
+
+    if (!audio.paused) {
+      audio.pause();
+      this._uiState(callId, false);
+    } else {
+      if (this.activeId && this.activeId !== callId) this.stopAll();
+      this.activeId = callId;
+      audio.play().catch(()=>{});
+      this._uiState(callId, true);
+      this._loop(callId);
+    }
+  },
+
+  stopAll() {
+    document.querySelectorAll('.dp-audio').forEach(a => { a.pause(); a.currentTime = 0; });
+    document.querySelectorAll('.dp-master-btn i').forEach(i => { i.className = 'bx bx-play text-xl ml-0.5'; });
+    document.querySelectorAll('.dp-mini-btn i').forEach(i => { i.className = 'bx bx-play'; });
+    cancelAnimationFrame(this.rafId);
+    this.activeId = null;
+  },
+
+  seek(callId, val) {
+    const a1 = document.getElementById(`c_aud_${callId}`);
+    const a2 = document.getElementById(`t_aud_${callId}`);
+    const maxDur = this.durations[callId] || Math.max(a1?.duration || 0, a2?.duration || 0);
+    if (!maxDur || isNaN(maxDur)) return;
+    const time = (val / 100) * maxDur;
+    if (a1) a1.currentTime = time;
+    if (a2) a2.currentTime = time;
+  },
+
+  seekSingle(callId, audioId, val, knownDurSec) {
+    if (knownDurSec) this.durations[callId] = knownDurSec;
+    const audio = document.getElementById(audioId);
+    if (!audio) return;
+    const maxDur = this.durations[callId] || audio.duration;
+    if (!maxDur || isNaN(maxDur)) return;
+    audio.currentTime = (val / 100) * maxDur;
+  },
+
+  _uiState(callId, isPlaying) {
+    const mBtn = document.getElementById(`mbtn_${callId}`);
+    if (mBtn) {
+      const icon = mBtn.querySelector('i');
+      if (icon) icon.className = isPlaying ? 'bx bx-pause text-xl' : 'bx bx-play text-xl ml-0.5';
+    }
+    const a1 = document.getElementById(`c_aud_${callId}`);
+    const a2 = document.getElementById(`t_aud_${callId}`);
+    const btn1 = document.getElementById(`c_btn_${callId}`);
+    const btn2 = document.getElementById(`t_btn_${callId}`);
+    if (btn1 && a1) { const icon = btn1.querySelector('i'); if (icon) icon.className = !a1.paused ? 'bx bx-pause' : 'bx bx-play'; }
+    if (btn2 && a2) { const icon = btn2.querySelector('i'); if (icon) icon.className = !a2.paused ? 'bx bx-pause' : 'bx bx-play'; }
+  },
+
+  _loop(callId) {
+    if (this.activeId !== callId) return;
+    const a1 = document.getElementById(`c_aud_${callId}`);
+    const a2 = document.getElementById(`t_aud_${callId}`);
+    if (!a1 && !a2) return;
+
+    const maxDur = this.durations[callId] || 0;
+    const pos1 = a1?.currentTime || 0;
+    const pos2 = a2?.currentTime || 0;
+    const maxPos = Math.max(pos1, pos2);
+
+    const sdr = document.getElementById(`slider_${callId}`);
+    const curT = document.getElementById(`cur_${callId}`);
+    const maxT = document.getElementById(`max_${callId}`);
+    const ms1 = document.getElementById(`ms1_${callId}`);
+    const ms2 = document.getElementById(`ms2_${callId}`);
+
+    if (maxDur > 0) {
+      if (sdr) sdr.value = (maxPos / maxDur) * 100;
+      if (ms1 && a1) ms1.value = (pos1 / maxDur) * 100;
+      if (ms2 && a2) ms2.value = (pos2 / maxDur) * 100;
+    }
+    if (curT) curT.innerText = fmtSec(maxPos);
+    if (maxT) maxT.innerText = fmtSec(maxDur);
+
+    this.rafId = requestAnimationFrame(() => this._loop(callId));
+  }
+};
+
+const deb = (fn, ms) => { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; };
+
+const { createApp, ref, reactive, computed, watch, onMounted, nextTick } = Vue;
+
+createApp({
+  setup() {
+    const token = ref(localStorage.getItem('an_tok') || '');
+    const me = ref({});
+    const tab = ref('users');
+    const adm = reactive({ users: [], media: [], calls: [], mSort: 'td', mQ: '' });
+    const newU = reactive({ login: '', pass: '' });
+    const selM = ref([]);
+    const mediaF = reactive({ user: '', dir: 'sent', hasMore: false, loading: false, offset: 0 });
+    const callF = reactive({ u1: '', u2: '', from: '', to: '', hasMore: false, loading: false });
+    
+    // Шпион
+    const spy = reactive({ u1: '', u2: '', msgs: [], sender: '', input: '', q: '', filter: 'all', selected: [], hasMore: false, loadingMore: false });
+    const spyEdit = ref(null);
+    const spyAtBottom = ref(true);
+    const spyUnreadCount = ref(0);
+    const spyCtx = reactive({ show: false, x: 0, y: 0, msg: null });
+    const spySearch = reactive({ open: false, q: '', date: '', results: [], loading: false });
+
+    const inj = reactive({ show: false, ref: null, pos: 'after', sender: '', text: '', ts: '', file: null });
+    const repl = reactive({ show: false, msg: null });
+    
+    // Экспорт
+    const exp = reactive({ phase: 'cfg', mode: 'one', pairs: [], sel: {}, all: false, periodMode: 'all', from: '', to: '', id: '', st: null, err: '' });
+    let expPollInterval = null;
+
+    // Резервные копии
+    const bk = reactive({ items: [], running: null, confirm: null, restoring: false });
+    const srv = reactive({ maxMB: 100, sessionMaxDays: 1095, recordCalls: false, apkVersion: '', apkUrl: '', apkHash: '' });
+    
+    // Единое модальное окно подтверждений
+    const confirmModal = reactive({
+      show: false,
+      title: '',
+      message: '',
+      danger: true,
+      actionText: 'Подтвердить',
+      onConfirm: null
+    });
+
+    const askConfirm = ({ title, message, danger = true, actionText = 'Подтвердить', onConfirm }) => {
+      confirmModal.title = title || 'Подтверждение';
+      confirmModal.message = message || 'Вы уверены?';
+      confirmModal.danger = danger;
+      confirmModal.actionText = actionText;
+      confirmModal.onConfirm = onConfirm;
+      confirmModal.show = true;
+    };
+
+    const confirmModalAction = () => {
+      if (confirmModal.onConfirm) confirmModal.onConfirm();
+      confirmModal.show = false;
+    };
+
+    const apiModal = reactive({ show: false, user: '', tokens: [], lastTok: '' });
+    const userDisplayNameModal = reactive({ show: false, username: '', displayName: '' });
+    const ussModal = reactive({ show: false, user: '', sessions: [] });
+    const inviteMgr = reactive({ show: false, user: '', list: [] });
+    const gallery = reactive({ show: false, url: '', type: 'img' });
+    const ws = ref(null);
+
+    const uploadingApk = ref(false);
+    const isHashingApk = ref(false);
+    const upProg = ref(0);
+    const apkUploadStatus = ref('');
+    const apkFileRef = ref(null);
+
+    const pageTitle = computed(() => {
+      return {
+        users: 'Пользователи', spy: 'Шпион чатов',
+        media: 'Каталог файлов', calls: 'Журнал звонков',
+        apk: 'Обновление Android (APK)', export: 'Экспорт диалогов',
+        backup: 'Резервные копии', server: 'Параметры сервера'
+      }[tab.value] || 'Управление';
+    });
+
+    const pageIcon = computed(() => {
+      return {
+        users: 'bx bx-user', spy: 'bx bx-ghost',
+        media: 'bx bx-folder', calls: 'bx bx-phone-call',
+        apk: 'bx bxl-android', export: 'bx bx-archive-in',
+        backup: 'bx bx-data', server: 'bx bx-slider-alt'
+      }[tab.value] || 'bx bx-grid-alt';
+    });
+
+    const req = async (url, opts = {}) => {
+      opts.headers = { ...opts.headers, 'Authorization': `Bearer ${token.value}` };
+      const r = await fetch(url, opts);
+      if (r.status === 401 || r.status === 403) {
+        localStorage.removeItem('an_tok');
+        location.href = '/';
+        throw new Error('Unauthorized');
+      }
+      return r;
+    };
+
+    const ava = (u, ex) => ex && !ex.includes('ui-avatars') ? ex : `/api/avatar?name=${encodeURIComponent(u || '?')}`;
+    const renderMd = t => { try { return DOMPurify.sanitize(marked.parse(t || '')); } catch (e) { return t || ''; } };
+    const callDur = cl => (cl.started_at && cl.ended_at) ? Math.max(1, Math.round((new Date(cl.ended_at) - new Date(cl.started_at)) / 1000)) : 10;
+    const bkSize = n => fmtB(n);
+    const bkName = n => { const m = /backup_(\d{4})(\d{2})(\d{2})_(\d{2})(\d{2})(\d{2})/.exec(n); return m ? `${m[3]}.${m[2]}.${m[1]} ${m[4]}:${m[5]}:${m[6]}` : n; };
+    const copyTxt = t => navigator.clipboard.writeText(t).then(() => alert('Скопировано!'));
+
+    const sortedM = computed(() => {
+      const q = (adm.mQ || '').trim().toLowerCase();
+      let arr = Array.isArray(adm.media) ? [...adm.media] : [];
+      
+      if (q) {
+        arr = arr.filter(m => {
+          const name = String(m?.name || '');
+          try {
+            return decodeURIComponent(name).toLowerCase().includes(q);
+          } catch(e) {
+            return name.toLowerCase().includes(q);
+          }
+        });
+      }
+
+      return arr.sort((a, b) => {
+        const sA = Number(a.size) || 0;
+        const sB = Number(b.size) || 0;
+        const tA = a.time ? new Date(a.time).getTime() : 0;
+        const tB = b.time ? new Date(b.time).getTime() : 0;
+
+        if (adm.mSort === 'sd') {
+          // Сначала самые тяжёлые. Если вес равен — сортируем от новых к старым
+          if (sB !== sA) return sB - sA;
+          return tB - tA;
+        }
+        if (adm.mSort === 'sa') {
+          // Сначала самые лёгкие. Если вес равен — сортируем от новых к старым
+          if (sA !== sB) return sA - sB;
+          return tB - tA;
+        }
+        if (adm.mSort === 'ta') {
+          // Сначала старые
+          return tA - tB;
+        }
+        // 'td' — Сначала новые (по умолчанию)
+        return tB - tA;
+      });
+    });
+    const spyF = computed(() => {
+      let m = spy.msgs;
+      if (spy.filter === 'text') m = m.filter(x => x.text && !x.media_url);
+      else if (spy.filter === 'image') m = m.filter(x => x.media_type?.includes('image'));
+      else if (spy.filter === 'video') m = m.filter(x => x.media_type?.includes('video'));
+      else if (spy.filter === 'audio') m = m.filter(x => x.media_type?.includes('audio'));
+      else if (spy.filter === 'file') m = m.filter(x => x.media_url && !x.media_type?.includes('image') && !x.media_type?.includes('video') && !x.media_type?.includes('audio'));
+      if (spy.q.trim()) {
+        const q = spy.q.toLowerCase();
+        m = m.filter(x => x.text?.toLowerCase().includes(q) || x.sender?.toLowerCase().includes(q));
+      }
+      return m;
+    });
+
+    const openGallery = (url, type = 'img') => { gallery.url = url; gallery.type = type; gallery.show = true; };
+    const galleryClose = () => { gallery.show = false; };
+
+    // Контекстное меню шпиона
+    const openContextMenu = (e, m) => {
+      let x = e.clientX, y = e.clientY;
+      if (x > window.innerWidth - 220) x -= 220;
+      if (y > window.innerHeight - 260) y -= 260;
+      spyCtx.x = x;
+      spyCtx.y = y;
+      spyCtx.msg = m;
+      spyCtx.show = true;
+    };
+    const closeContextMenu = () => { spyCtx.show = false; };
+
+    const openSpyEditText = m => { spyEdit.value = { id: m.id, mode: 'text', val: m.text || '' }; spyCtx.show = false; };
+    const openSpyEditTS = m => { spyEdit.value = { id: m.id, mode: 'ts', val: dtL(m.timestamp) }; spyCtx.show = false; };
+
+    // Расчет SHA-256
+    const computeSHA256 = async (file) => {
+      isHashingApk.value = true;
+      try {
+        const buf = await file.arrayBuffer();
+        const digest = await crypto.subtle.digest('SHA-256', buf);
+        const hashArray = Array.from(new Uint8Array(digest));
+        return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+      } finally {
+        isHashingApk.value = false;
+      }
+    };
+
+    const uploadBlobWithProgress = (blob, name, onProgress) => {
+      return new Promise((resolve, reject) => {
+        const fd = new FormData();
+        fd.append('file', blob, name);
+        const xhr = new XMLHttpRequest();
+        xhr.open('POST', '/api/upload');
+        xhr.setRequestHeader('Authorization', `Bearer ${token.value}`);
+        xhr.upload.onprogress = e => {
+          if (e.lengthComputable && e.total > 0) {
+            const pct = Math.round((e.loaded / e.total) * 100);
+            if (onProgress) onProgress(pct);
+          }
+        };
+        xhr.onload = () => {
+          if (xhr.status === 200) resolve(JSON.parse(xhr.responseText));
+          else reject(new Error('Сбой загрузки: ' + xhr.statusText));
+        };
+        xhr.onerror = () => reject(new Error('Ошибка сети'));
+        xhr.send(fd);
+      });
+    };
+
+    const handleApkFile = async (file) => {
+      if (!file) return;
+      if (!file.name.toLowerCase().endsWith('.apk')) {
+        alert('Пожалуйста, выберите файл с расширением .apk');
+        return;
+      }
+
+      const vMatch = file.name.match(/(?:v|version|-|_)?(\d+\.\d+\.\d+)/i);
+      if (vMatch && vMatch[1]) {
+        srv.apkVersion = vMatch[1];
+      }
+
+      try {
+        const hash = await computeSHA256(file);
+        srv.apkHash = hash;
+      } catch (e) {
+        console.warn('Не удалось вычислить SHA-256:', e);
+      }
+
+      uploadingApk.value = true;
+      upProg.value = 0;
+      apkUploadStatus.value = `Загрузка ${file.name} (${fmtB(file.size)})`;
+
+      try {
+        const res = await uploadBlobWithProgress(file, file.name, pct => {
+          upProg.value = pct;
+        });
+        srv.apkUrl = res.url;
+        alert(`APK успешно загружен!\nВерсия: ${srv.apkVersion || 'не указана'}\nSHA-256 хэш рассчитан.\nНажмите "Сохранить и опубликовать", чтобы применить.`);
+      } catch (err) {
+        alert('Ошибка при загрузке APK: ' + err.message);
+      } finally {
+        uploadingApk.value = false;
+        upProg.value = 0;
+      }
+    };
+
+    const onApkSelected = e => { const f = e.target.files[0]; handleApkFile(f); e.target.value = ''; };
+    const onApkDropped = e => { e.currentTarget.classList.remove('drag-over'); const f = e.dataTransfer.files[0]; handleApkFile(f); };
+
+    const renderCallBlock = m => {
+      try {
+        const st = JSON.parse(m.text);
+        const dur = st.dur || 0;
+        const cid = st.call_id;
+        let audiosHtml = '';
+        if (st.caller_audio || st.target_audio) {
+          audiosHtml = `
+            <div class="dp-player" onclick="event.stopPropagation()">
+              <div class="flex items-center gap-2 mb-2">
+                <div id="mbtn_${cid}" class="dp-master-btn" onclick="CallPlayerManager.toggle('${cid}', ${dur})">
+                  <i class="bx bx-play text-xl ml-0.5"></i>
+                </div>
+                <div id="cur_${cid}" class="text-xs font-mono font-bold text-stone-300">00:00</div>
+                <input type="range" id="slider_${cid}" class="dp-slider" value="0" oninput="CallPlayerManager.seek('${cid}', this.value)">
+                <div id="max_${cid}" class="text-xs font-mono text-stone-400">${fmtSec(dur)}</div>
+              </div>
+              ${st.caller_audio ? `<div class="flex items-center gap-2 pt-2 border-t border-white/10 text-xs">
+                <div id="c_btn_${cid}" class="dp-mini-btn" onclick="CallPlayerManager.toggleSingle('${cid}', 'c_aud_${cid}', ${dur})"><i class="bx bx-play"></i></div>
+                <span class="font-bold text-orange-300 w-14 truncate">${m.sender}</span>
+                <input type="range" id="ms1_${cid}" class="dp-slider" value="0" oninput="CallPlayerManager.seekSingle('${cid}', 'c_aud_${cid}', this.value, ${dur})">
+                <a href="${st.caller_audio}" download class="text-stone-400 hover:text-white p-1"><i class="bx bx-download"></i></a>
+                <audio id="c_aud_${cid}" src="${st.caller_audio}" class="dp-audio" preload="none"></audio>
+              </div>` : ''}
+              ${st.target_audio ? `<div class="flex items-center gap-2 mt-1 text-xs">
+                <div id="t_btn_${cid}" class="dp-mini-btn" onclick="CallPlayerManager.toggleSingle('${cid}', 't_aud_${cid}', ${dur})"><i class="bx bx-play"></i></div>
+                <span class="font-bold text-stone-300 w-14 truncate">${m.receiver}</span>
+                <input type="range" id="ms2_${cid}" class="dp-slider" value="0" oninput="CallPlayerManager.seekSingle('${cid}', 't_aud_${cid}', this.value, ${dur})">
+                <a href="${st.target_audio}" download class="text-stone-400 hover:text-white p-1"><i class="bx bx-download"></i></a>
+                <audio id="t_aud_${cid}" src="${st.target_audio}" class="dp-audio" preload="none"></audio>
+              </div>` : ''}
+            </div>`;
+        }
+        return `
+          <div class="p-3 bg-black/40 rounded-xl border border-white/10 flex flex-col gap-1">
+            <div class="flex items-center gap-2 text-sm font-bold ${dur===0 ? 'text-red-400' : 'text-orange-400'}">
+              <i class="bx ${st.video ? 'bx-video' : 'bx-phone'}"></i>
+              <span>${dur===0 ? 'Пропущенный звонок' : 'Звонок завершен'}</span>
+            </div>
+            ${dur>0 ? `<div class="text-xs text-stone-300">Длительность: ${fmtSec(dur)}</div>` : ''}
+            ${audiosHtml}
+          </div>`;
+      } catch (e) { return '☎ Звонок'; }
+    };
+
+    const loadUsers = async () => { 
+      const r = await req('/admin/users'); 
+      if (r.ok) {
+        adm.users = await r.json() || [];
+        if (!spy.u1 && adm.users.length > 0) spy.u1 = adm.users[0].username;
+        if (!spy.u2 && adm.users.length > 1) spy.u2 = adm.users[1].username;
+        if (!spy.sender) spy.sender = spy.u1;
+      } 
+    };
+
+    const createUser = async () => {
+      if (!newU.login || !newU.pass) return;
+      await req('/admin/users', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(newU) });
+      newU.login = ''; newU.pass = ''; loadUsers();
+    };
+
+    const updUser = async (u, f, v) => {
+      await req('/admin/users/update', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username: u.username, [f]: v }) });
+      u[f] = v;
+    };
+
+    const confirmDelUser = u => {
+      askConfirm({
+        title: 'Удалить аккаунт?',
+        message: `Пользователь ${u} и все его данные будут безвозвратно удалены.`,
+        actionText: 'Удалить навсегда',
+        onConfirm: async () => {
+          await req(`/admin/users?username=${encodeURIComponent(u)}`, { method: 'DELETE' });
+          loadUsers();
+        }
+      });
+    };
+
+    const resetPass = async u => {
+      const p = prompt(`Новый пароль для ${u.username}:`);
+      if (p) {
+        await req('/admin/users/update', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username: u.username, password: p }) });
+        alert('Пароль успешно обновлен!');
+      }
+    };
+
+    const confirmKillSess = u => {
+      askConfirm({
+        title: 'Сбросить подключения?',
+        message: `Завершить все активные сессии пользователя ${u}? Ему придется войти заново.`,
+        actionText: 'Сбросить',
+        onConfirm: async () => {
+          await req(`/admin/users/sessions?user=${encodeURIComponent(u)}`, { method: 'DELETE' });
+        }
+      });
+    };
+
+    const loadMedia = async (more = false) => {
+      if (mediaF.loading) return; mediaF.loading = true;
+      const offset = more ? mediaF.offset : 0;
+      const qs = new URLSearchParams({ offset, sort: adm.mSort });
+      if (mediaF.user) { qs.set('user', mediaF.user); qs.set('dir', mediaF.dir); }
+      const r = await req('/admin/media?' + qs);
+      if (r.ok) {
+        const d = await r.json() || [];
+        mediaF.hasMore = r.headers.get('X-Has-More') === 'true';
+        mediaF.offset = parseInt(r.headers.get('X-Next-Offset') || '0');
+        adm.media = more ? [...adm.media, ...d] : d;
+      }
+      mediaF.loading = false;
+    };
+
+    const confirmDelMedia = () => {
+      if (!selM.value.length) return;
+      askConfirm({
+        title: 'Удалить файлы?',
+        message: `Будет удалено ${selM.value.length} выбранных файлов с сервера навсегда.`,
+        actionText: 'Удалить',
+        onConfirm: async () => {
+          await req('/admin/media/delete', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ files: selM.value }) });
+          selM.value = [];
+          loadMedia();
+        }
+      });
+    };
+
+    const loadCalls = async (more = false) => {
+      if (callF.loading) return; callF.loading = true;
+      const offset = more ? adm.calls.length : 0;
+      const qs = new URLSearchParams({ limit: 50, offset });
+      if (callF.u1) qs.set('user', callF.u1);
+      if (callF.from) qs.set('from', new Date(callF.from).toISOString());
+      if (callF.to) qs.set('to', new Date(callF.to).toISOString());
+      const r = await req('/admin/calls?' + qs);
+      if (r.ok) {
+        const d = await r.json() || [];
+        callF.hasMore = r.headers.get('X-Has-More') === 'true';
+        adm.calls = more ? [...adm.calls, ...d] : d;
+      }
+      callF.loading = false;
+    };
+
+    const confirmEndAdminCall = id => {
+      askConfirm({
+        title: 'Прервать звонок?',
+        message: 'Активный звонок будет немедленно завершен для обоих участников.',
+        actionText: 'Прервать',
+        onConfirm: async () => {
+          await req('/admin/calls/end', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ call_id: id }) });
+          loadCalls();
+        }
+      });
+    };
+
+    const confirmDeleteCallAudio = (cid, role, url) => {
+      askConfirm({
+        title: 'Удалить запись звонка?',
+        message: 'Аудиозапись будет удалена с сервера без возможности восстановления.',
+        actionText: 'Удалить',
+        onConfirm: async () => {
+          await req('/admin/calls/delete_audio', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ call_id: cid, role, url }) });
+          loadCalls();
+        }
+      });
+    };
+
+    // Загрузка сообщений шпиона с надежным скроллингом к низу после рендера медиа
+    // тип вложения в альбоме: из media_type, иначе по расширению
+    const mt = (m, i) => { const t = (m.media_type || '').split('|')[i]; if (t) return t; const u = m.media_url.split('|')[i] || ''; return /\.(jpe?g|png|gif|webp|heic)$/i.test(u) ? 'image' : /\.(mp4|mov|webm)$/i.test(u) ? 'video' : /\.(mp3|m4a|ogg|wav)$/i.test(u) ? 'audio' : 'file'; };
+    let spySeq = 0;
+    document.addEventListener('load', e => { const b = document.getElementById('spybox'); if (b && b.contains(e.target) && spyAtBottom.value) b.scrollTop = b.scrollHeight; }, true);
+    const loadSpy = async (aroundId = null) => {
+      const seq = ++spySeq; spy.loadingMore = false;
+      if (!spy.u1 || !spy.u2 || spy.u1 === spy.u2) return;
+      const qs = new URLSearchParams({ limit: 50, kind: spy.filter === 'all' ? '' : spy.filter, q: spy.q.trim() });
+      if (typeof aroundId === 'number') qs.set('around_id', aroundId);
+      const r = await req(`/admin/spy/${spy.u1}/${spy.u2}?${qs}`);
+      if (r.ok) {
+        const list = await r.json() || [];
+        if (seq !== spySeq) return;
+        spy.msgs = list;
+        spy.hasMore = r.headers.get('X-Has-More') === 'true';
+        if (!aroundId) {
+          scrollSpyBottom(true);
+        }
+      }
+    };
+
+    const onSpyScroll = async e => {
+      const el = e.target;
+      const dist = el.scrollHeight - el.scrollTop - el.clientHeight;
+      spyAtBottom.value = dist < 80;
+      if (spyAtBottom.value) {
+        spyUnreadCount.value = 0;
+      }
+
+      if (el.scrollTop < 120 && spy.hasMore && !spy.loadingMore && spy.msgs.length) {
+        spy.loadingMore = true;
+        const seq = spySeq;
+        const oldH = el.scrollHeight;
+        const qs = new URLSearchParams({ before_id: spy.msgs[0].id, limit: 50, kind: spy.filter === 'all' ? '' : spy.filter, q: spy.q.trim() });
+        const r = await req(`/admin/spy/${spy.u1}/${spy.u2}?${qs}`);
+        if (r.ok) {
+          const older = await r.json() || [];
+          if (seq !== spySeq) return;
+          spy.hasMore = r.headers.get('X-Has-More') === 'true';
+          spy.msgs = [...older, ...spy.msgs];
+          nextTick(() => { el.scrollTop += el.scrollHeight - oldH; });
+        }
+        spy.loadingMore = false;
+      }
+    };
+
+    // Надежный скролл шпиона вниз, дожидающийся разворачивания всех медиафайлов
+    const scrollSpyBottom = (force = false) => {
+      nextTick(() => {
+        const b = document.getElementById('spybox');
+        if (!b) return;
+
+        const doScroll = () => {
+          b.scrollTop = b.scrollHeight;
+          spyAtBottom.value = true;
+          spyUnreadCount.value = 0;
+        };
+
+        doScroll();
+
+        const media = b.querySelectorAll('img, video');
+        let pending = media.length;
+        if (!pending) return;
+
+        const done = () => {
+          pending--;
+          if (pending <= 0 || spyAtBottom.value || force) {
+            doScroll();
+          }
+        };
+
+        media.forEach(el => {
+          if (el.complete || el.readyState >= 2) {
+            done();
+          } else {
+            el.addEventListener('load', done, { once: true });
+            el.addEventListener('error', done, { once: true });
+          }
+        });
+
+        setTimeout(doScroll, 120);
+        setTimeout(doScroll, 400);
+      });
+    };
+
+    // Поиск сообщений в шпионе
+    const doSpySearch = async () => {
+      if (!spySearch.q.trim() || !spy.u1 || !spy.u2) {
+        spySearch.results = [];
+        return;
+      }
+      spySearch.loading = true;
+      try {
+        const qs = new URLSearchParams({ limit: 40, q: spySearch.q.trim() });
+        const r = await req(`/admin/spy/${spy.u1}/${spy.u2}?${qs}`);
+        if (r.ok) {
+          spySearch.results = await r.json() || [];
+        }
+      } catch (e) {}
+      spySearch.loading = false;
+    };
+    const dSpySearch = deb(doSpySearch, 350);
+
+    const jumpToSpyMsg = async (msgId) => {
+      await loadSpy(msgId);
+      spySearch.open = false;
+      setTimeout(() => {
+        const el = document.getElementById('sm' + msgId);
+        if (el) {
+          el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          el.children[0]?.classList.add('spy-hl');
+          setTimeout(() => el.children[0]?.classList.remove('spy-hl'), 2500);
+        }
+      }, 250);
+    };
+
+    const jumpSpyDate = async () => {
+      if (!spySearch.date || !spy.u1 || !spy.u2) return;
+      const targetTime = new Date(spySearch.date).getTime();
+      // Находим первое сообщение в истории или подгружаем
+      const found = spy.msgs.find(m => new Date(m.timestamp).getTime() >= targetTime);
+      if (found) {
+        jumpToSpyMsg(found.id);
+      } else {
+        await loadSpy();
+      }
+      spySearch.open = false;
+    };
+
+    const sendSpyMsg = () => {
+      if (!spy.input.trim()) return;
+      const tgt = spy.sender === spy.u1 ? spy.u2 : spy.u1;
+      wsSend({ type: 'msg', text: spy.input, as_user: spy.sender, target: tgt });
+      spy.input = '';
+    };
+
+    const uploadBlob = async (blob, name) => {
+      const fd = new FormData(); fd.append('file', blob, name);
+      const r = await fetch('/api/upload', { method: 'POST', headers: { 'Authorization': `Bearer ${token.value}` }, body: fd });
+      return await r.json();
+    };
+
+    const uploadSpyF = async e => {
+      const f = e.target.files[0]; if (!f) return;
+      const d = await uploadBlob(f, f.name);
+      const tgt = spy.sender === spy.u1 ? spy.u2 : spy.u1;
+      wsSend({ type: 'msg', text: '', as_user: spy.sender, target: tgt, media_url: d.url, media_type: f.type });
+      e.target.value = '';
+    };
+
+    const applySpyText = m => { wsSend({ type: 'edit', id: m.id, text: spyEdit.value.val, target: seq(m.sender, spy.u1) ? spy.u2 : spy.u1 }); spyEdit.value = null; };
+    const applySpyTS = m => { wsSend({ type: 'edit', id: m.id, text: m.text, target: seq(m.sender, spy.u1) ? spy.u2 : spy.u1, timestamp: new Date(spyEdit.value.val).toISOString() }); spyEdit.value = null; };
+    
+    const confirmDelSpyMsg = m => {
+      askConfirm({
+        title: 'Удалить сообщение?',
+        message: 'Сообщение будет стерто из истории чата.',
+        actionText: 'Удалить',
+        onConfirm: () => {
+          wsSend({ type: 'del', id: m.id, target: seq(m.sender, spy.u1) ? spy.u2 : spy.u1 });
+        }
+      });
+    };
+
+    const confirmWipeSpy = () => {
+      askConfirm({
+        title: 'Очистить всю переписку?',
+        message: `Удалить ВСЕ сообщения между ${spy.u1} и ${spy.u2}? Это действие необратимо.`,
+        actionText: 'Очистить всё',
+        onConfirm: () => {
+          for (const m of spy.msgs) {
+            wsSend({ type: 'del', id: m.id, target: seq(m.sender, spy.u1) ? spy.u2 : spy.u1 });
+          }
+          spy.msgs = [];
+        }
+      });
+    };
+
+   const jumpSpy = async m => {
+      spy._jumping = true;
+      tab.value = 'spy'; 
+      spy.u1 = m.sender; 
+      spy.u2 = m.receiver; 
+      spy.sender = m.sender;
+      spy.filter = 'all';
+      spy.q = '';
+      
+      await loadSpy(m.id);
+
+      await nextTick();
+      const scrollToMsg = async (targetId) => {
+        for (let i = 0; i < 25; i++) {
+          const el = document.getElementById('sm' + targetId);
+          if (el) {
+            // Используем 'auto' вместо 'smooth', чтобы исключить рывки и промахи из-за пересчета высоты DOM
+            el.scrollIntoView({ behavior: 'auto', block: 'center' });
+            const bubble = el.querySelector('div[class*="rounded-2xl"]') || el.children[0];
+            if (bubble) {
+              bubble.classList.add('spy-hl');
+              setTimeout(() => bubble.classList.remove('spy-hl'), 2500);
+            }
+            return el;
+          }
+          await new Promise(r => setTimeout(r, 80));
+        }
+        return null;
+      };
+
+      const targetEl = await scrollToMsg(m.id);
+
+      // Элегантный хак: если внутри сообщения есть картинки или видео, 
+      // после их загрузки размеры блока изменятся — делаем контрольный докрут.
+      if (targetEl) {
+        const medias = targetEl.querySelectorAll('img, video');
+        if (medias.length > 0) {
+          let loaded = 0;
+          const check = () => {
+            loaded++;
+            if (loaded >= medias.length) {
+              targetEl.scrollIntoView({ behavior: 'auto', block: 'center' });
+            }
+          };
+          medias.forEach(media => {
+            if (media.complete || media.readyState >= 2) check();
+            else {
+              media.addEventListener('load', check, { once: true });
+              media.addEventListener('error', check, { once: true });
+            }
+          });
+        }
+      }
+
+      setTimeout(() => { spy._jumping = false; }, 600);
+    };
+    const openInject = (ref, pos) => {
+      inj.sender = spy.u1; inj.text = ''; inj.file = null;
+      inj.ts = ref ? dtL(new Date(new Date(ref.timestamp).getTime() + (pos === 'after' ? 60000 : -60000)).toISOString()) : dtL(new Date().toISOString());
+      inj.show = true;
+    };
+    const doInject = async () => {
+      let mu = '', mt = '';
+      if (inj.file) { const d = await uploadBlob(inj.file, inj.file.name); mu = d.url; mt = inj.file.type; }
+      const tgt = inj.sender === spy.u1 ? spy.u2 : spy.u1;
+      wsSend({ type: 'msg', text: inj.text, as_user: inj.sender, target: tgt, media_url: mu, media_type: mt });
+      setTimeout(loadSpy, 500);
+      inj.show = false;
+    };
+
+    const openRepl = m => { repl.msg = m; repl.show = true; };
+    const doRepl = async e => {
+      const f = e.target.files[0]; if (!f || !repl.msg) return;
+      const d = await uploadBlob(f, f.name);
+      const tgt = seq(repl.msg.sender, spy.u1) ? spy.u2 : spy.u1;
+      wsSend({ type: 'edit', id: repl.msg.id, text: repl.msg.text, target: tgt, media_url: d.url, media_type: f.type });
+      repl.show = false;
+    };
+
+    const loadBackups = async () => { const r = await req('/admin/backups'); if (r.ok) { const d = await r.json(); bk.items = d.items || []; bk.running = d.running || null; } };
+    const makeBackup = async () => { await req('/admin/backups/start', { method: 'POST' }); loadBackups(); };
+    
+    const confirmDelBackup = n => {
+      askConfirm({
+        title: 'Удалить бекап?',
+        message: `Архив ${n} будет удален с диска.`,
+        actionText: 'Удалить',
+        onConfirm: async () => {
+          await req(`/admin/backups?name=${encodeURIComponent(n)}`, { method: 'DELETE' });
+          loadBackups();
+        }
+      });
+    };
+
+    const dlBackup = n => { location.href = `/admin/backups/download?name=${encodeURIComponent(n)}&api_token=${encodeURIComponent(token.value)}`; };
+    
+    const askRestore = n => {
+      askConfirm({
+        title: 'Восстановить сервер из бекапа?',
+        message: `Внимание! Все текущие данные будут полностью заменены архивом «${n}». Сервер перезапустится.`,
+        actionText: 'Восстановить всё',
+        onConfirm: async () => {
+          await req(`/admin/backups/restore?name=${encodeURIComponent(n)}`, { method: 'POST' });
+          alert('Восстановление запущено в фоне. Сервер перезапустится.');
+        }
+      });
+    };
+
+    const pickImport = async e => {
+      const f = e.target.files[0]; if (!f) return;
+      const fd = new FormData(); fd.append('file', f);
+      await fetch('/admin/backups/import', { method: 'POST', headers: { 'Authorization': `Bearer ${token.value}` }, body: fd });
+      loadBackups();
+    };
+
+    // Экспорт
+    const openExport = async mode => {
+      exp.mode = mode;
+      if (mode === 'multi') { const r = await req('/admin/export/pairs'); if (r.ok) exp.pairs = await r.json() || []; }
+    };
+
+    const startExport = async () => {
+      exp.err = '';
+      const body = {
+        from: exp.periodMode === 'range' && exp.from ? new Date(exp.from).toISOString() : '',
+        to: exp.periodMode === 'range' && exp.to ? new Date(exp.to).toISOString() : '',
+        all: exp.all, pairs: exp.mode === 'one' ? [[spy.u1, spy.u2]] : exp.pairs.filter(p => exp.sel[p.a + '\u0000' + p.b]).map(p => [p.a, p.b])
+      };
+
+      exp.phase = 'run';
+      exp.st = { pct: 0, phase: 'scan', msgs_done: 0, msgs_total: 0, files_done: 0, files_total: 0, current: '' };
+
+      try {
+        const r = await req('/admin/export/start', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+        if (!r.ok) {
+          exp.phase = 'err';
+          exp.err = (await r.text()).trim() || 'Ошибка запуска экспорта';
+          return;
+        }
+        const d = await r.json();
+        exp.id = d.id;
+
+        clearInterval(expPollInterval);
+        expPollInterval = setInterval(async () => {
+          if (!exp.id || exp.phase !== 'run') { clearInterval(expPollInterval); return; }
+          try {
+            const sr = await req(`/admin/export/status?id=${encodeURIComponent(exp.id)}`);
+            if (sr.ok) {
+              const st = await sr.json();
+              exp.st = st;
+              if (st.state === 'ready') {
+                clearInterval(expPollInterval);
+                exp.phase = 'done';
+                downloadExport();
+              } else if (st.state === 'error') {
+                clearInterval(expPollInterval);
+                exp.phase = 'err';
+                exp.err = st.error || 'Ошибка сборщика';
+              } else if (st.state === 'canceled') {
+                clearInterval(expPollInterval);
+                exp.phase = 'cfg';
+              }
+            }
+          } catch (e) {}
+        }, 1200);
+      } catch (e) {
+        exp.phase = 'err';
+        exp.err = e.message;
+      }
+    };
+
+    const downloadExport = () => {
+      if (!exp.id) return;
+      location.href = `/admin/export/download?id=${encodeURIComponent(exp.id)}&api_token=${encodeURIComponent(token.value)}`;
+    };
+
+    const cancelExport = async () => {
+      clearInterval(expPollInterval);
+      if (exp.id) {
+        try { await req(`/admin/export/cancel?id=${encodeURIComponent(exp.id)}`, { method: 'POST' }); } catch(e){}
+      }
+      exp.phase = 'cfg';
+      exp.id = '';
+    };
+
+    const loadServerSettings = async () => {
+      const r = await req('/api/server_settings');
+      if (r.ok) {
+        const d = await r.json();
+        srv.maxMB = d.max_upload_mb || 100; srv.sessionMaxDays = d.session_max_days || 1095;
+        srv.recordCalls = d.record_calls || false; srv.apkVersion = d.apk_version || ''; srv.apkUrl = d.apk_url || ''; srv.apkHash = d.apk_hash || '';
+      }
+    };
+
+    const saveSrv = async () => {
+      await req('/api/server_settings', {
+        method: 'PUT', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ max_upload_mb: srv.maxMB, session_max_days: srv.sessionMaxDays, record_calls: srv.recordCalls, apk_version: srv.apkVersion, apk_url: srv.apkUrl, apk_hash: srv.apkHash })
+      });
+      alert('Параметры успешно сохранены и применены!');
+    };
+
+    // API Токены в модальном окне
+    const openApiModal = async (username) => {
+      apiModal.user = username;
+      apiModal.tokens = [];
+      apiModal.lastTok = '';
+      apiModal.show = true;
+      const r = await req(`/admin/api_tokens?user=${encodeURIComponent(username)}`);
+      if (r.ok) apiModal.tokens = await r.json() || [];
+    };
+
+    const createApiTokenForUser = async (username) => {
+      const r = await req(`/admin/api_token?user=${encodeURIComponent(username)}`, { method: 'POST' });
+      if (r.ok) {
+        const d = await r.json();
+        apiModal.lastTok = d.api_token;
+        const r2 = await req(`/admin/api_tokens?user=${encodeURIComponent(username)}`);
+        if (r2.ok) apiModal.tokens = await r2.json() || [];
+      }
+    };
+
+    const confirmRevokeApiToken = tok => {
+      askConfirm({
+        title: 'Отозвать API ключ?',
+        message: 'Приложения и боты, использующие этот токен, больше не смогут авторизоваться.',
+        actionText: 'Отозвать ключ',
+        onConfirm: async () => {
+          await req(`/admin/api_token?token=${encodeURIComponent(tok)}`, { method: 'DELETE' });
+          const r = await req(`/admin/api_tokens?user=${encodeURIComponent(apiModal.user)}`);
+          if (r.ok) apiModal.tokens = await r.json() || [];
+        }
+      });
+    };
+
+    const openUserDisplayNameModal = u => { userDisplayNameModal.username = u.username; userDisplayNameModal.displayName = u.display_name || ''; userDisplayNameModal.show = true; };
+    const saveUserDisplayName = async () => {
+      await req('/admin/user_display_name', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username: userDisplayNameModal.username, display_name: userDisplayNameModal.displayName }) });
+      userDisplayNameModal.show = false; loadUsers();
+    };
+
+    const openUss = async u => { ussModal.user = u; const r = await req(`/admin/user_sessions?user=${encodeURIComponent(u)}`); ussModal.sessions = await r.json() || []; ussModal.show = true; };
+    const confirmKillOne = t => {
+      askConfirm({
+        title: 'Завершить подключение?',
+        message: 'Устройство будет немедленно отключено от сервера.',
+        actionText: 'Завершить',
+        onConfirm: async () => {
+          await req(`/admin/user_session?token=${encodeURIComponent(t)}`, { method: 'DELETE' });
+          ussModal.sessions = ussModal.sessions.filter(s => s.token !== t);
+        }
+      });
+    };
+
+    const confirmKillAllUss = () => {
+      askConfirm({
+        title: 'Сбросить все сессии?',
+        message: `Завершить все подключения пользователя ${ussModal.user}?`,
+        actionText: 'Сбросить все',
+        onConfirm: async () => {
+          await req(`/admin/users/sessions?user=${encodeURIComponent(ussModal.user)}`, { method: 'DELETE' });
+          ussModal.show = false;
+        }
+      });
+    };
+
+    const openInviteMgr = async u => { inviteMgr.user = u; const r = await req(`/admin/invites?user=${encodeURIComponent(u)}`); inviteMgr.list = await r.json() || []; inviteMgr.show = true; };
+    const createInvite = async () => { await req('/admin/invite', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username: inviteMgr.user, max_uses: 1 }) }); openInviteMgr(inviteMgr.user); };
+    
+    const confirmDeleteInvite = id => {
+      askConfirm({
+        title: 'Удалить инвайт?',
+        message: 'Одноразовый код или ссылка станут недействительными.',
+        actionText: 'Удалить',
+        onConfirm: async () => {
+          await req(`/admin/invite?id=${encodeURIComponent(id)}`, { method: 'DELETE' });
+          openInviteMgr(inviteMgr.user);
+        }
+      });
+    };
+
+    const confirmLogout = () => {
+      askConfirm({
+        title: 'Выйти из панели управления?',
+        message: 'Сессия администратора будет закрыта.',
+        actionText: 'Выйти',
+        onConfirm: doLogout
+      });
+    };
+
+    const wsSend = d => { if (ws.value?.readyState === 1) ws.value.send(JSON.stringify(d)); };
+    const connectWS = () => {
+      const proto = location.protocol === 'https:' ? 'wss' : 'ws';
+      ws.value = new WebSocket(`${proto}://${location.host}/ws?token=${token.value}`);
+      ws.value.onmessage = e => {
+        const d = JSON.parse(e.data);
+        if (d.type === 'msg') {
+          if (tab.value === 'spy' && ((seq(d.sender, spy.u1) && seq(d.receiver, spy.u2)) || (seq(d.sender, spy.u2) && seq(d.receiver, spy.u1)))) {
+            spy.msgs.push(d);
+            nextTick(() => {
+              const b = document.getElementById('spybox');
+              if (b) {
+                if (spyAtBottom.value) {
+                  b.scrollTop = b.scrollHeight;
+                } else {
+                  spyUnreadCount.value++;
+                }
+              }
+            });
+          }
+        } else if (d.type === 'edit') {
+          const m = spy.msgs.find(x => x.id === d.id);
+          if (m) { m.text = d.text; m.media_url = d.media_url; m.media_type = d.media_type; m.timestamp = d.timestamp; }
+        } else if (d.type === 'del') {
+          spy.msgs = spy.msgs.filter(x => x.id !== d.id);
+        }
+      };
+    };
+
+    const doLogout = async () => {
+      await fetch('/api/logout', { method: 'POST', headers: { 'Authorization': `Bearer ${token.value}` } });
+      localStorage.removeItem('an_tok');
+      location.href = '/';
+    };
+
+    watch(tab, t => {
+      if (t === 'users') loadUsers();
+      if (t === 'media') loadMedia();
+      if (t === 'calls') loadCalls();
+      if (t === 'apk') loadServerSettings();
+      if (t === 'backup') loadBackups();
+      if (t === 'server') loadServerSettings();
+      if (t === 'spy') {
+        if (!spy.u1 && adm.users.length > 0) spy.u1 = adm.users[0].username;
+        if (!spy.u2 && adm.users.length > 1) spy.u2 = adm.users[1].username;
+        // Если мы перешли сюда программно из файлов (jumpSpy), то _jumping=true, не вызываем пустой loadSpy()
+        if (spy.u1 && spy.u2 && !spy._jumping) loadSpy();
+      }
+      if (t === 'export') { loadUsers(); openExport('one'); }
+    });
+    onMounted(async () => {
+      const p = new URLSearchParams(location.search);
+      const qTok = p.get('token') || p.get('api_token');
+      if (qTok) {
+        localStorage.setItem('an_tok', qTok);
+        token.value = qTok;
+        document.cookie = 'an_tok=' + encodeURIComponent(qTok) + '; path=/; max-age=31536000; SameSite=Lax';
+        history.replaceState(null, '', location.pathname);
+      }
+
+      if (!token.value) { location.replace('/'); return; }
+
+      try {
+        const r = await req('/api/me');
+        me.value = await r.json();
+        const isAdmin = me.value.isAdmin || me.value.is_admin;
+        if (!isAdmin) {
+          location.replace('/');
+          return;
+        }
+        await loadUsers();
+        await loadServerSettings();
+        connectWS();
+      } catch (e) {
+        location.replace('/');
+      }
+    });
+
+    return {
+      token, me, tab, pageTitle, pageIcon, adm, newU, selM, mediaF, callF, spy, spyEdit, inj, repl, exp, bk, srv,
+      confirmModal, askConfirm, confirmModalAction, confirmLogout,
+      apiModal, openApiModal, createApiTokenForUser, confirmRevokeApiToken,
+      userDisplayNameModal, ussModal, inviteMgr, gallery, sortedM, spyF, mt,
+      uploadingApk, isHashingApk, upProg, apkUploadStatus, apkFileRef,
+      spyAtBottom, spyUnreadCount, scrollSpyBottom,
+      spyCtx, openContextMenu, closeContextMenu, openSpyEditText, openSpyEditTS,
+      spySearch, dSpySearch, jumpToSpyMsg, jumpSpyDate,
+      seq, CallPlayerManager,
+      ava, renderMd, fmtDT, fmtSec, fmtB, dtL, callDur, bkSize, bkName, renderCallBlock, copyTxt,
+      openGallery, galleryClose,
+      onApkSelected, onApkDropped,
+      loadUsers, createUser, updUser, confirmDelUser, resetPass, confirmKillSess,
+      loadMedia, confirmDelMedia,
+      loadCalls, confirmEndAdminCall, confirmDeleteCallAudio,
+      loadSpy, onSpyScroll, sendSpyMsg, uploadSpyF, applySpyText, applySpyTS, confirmDelSpyMsg, confirmWipeSpy, jumpSpy, openInject, doInject, openRepl, doRepl,
+      loadBackups, makeBackup, confirmDelBackup, dlBackup, askRestore, pickImport,
+      openExport, startExport, cancelExport, downloadExport,
+      loadServerSettings, saveSrv,
+      openUserDisplayNameModal, saveUserDisplayName,
+      openUss, confirmKillOne, confirmKillAllUss,
+      openInviteMgr, createInvite, confirmDeleteInvite
+    };
+  }
+}).mount('#app');
+</script>
+<script>
+// автоподгрузка: нажимаем «Загрузить ещё», когда кнопка появляется на экране
+document.addEventListener('scroll',()=>{const b=document.querySelector('[data-auto]');if(b&&b.offsetParent&&b.getBoundingClientRect().top<innerHeight+300)b.click()},{capture:true,passive:true});
+</script>
+<dialog id="envD" style="width:min(520px,94vw);max-height:90dvh;margin:auto;background:#1d1611;color:#f6eee8;border:1px solid #ffffff1f;border-radius:20px;padding:20px">
+<h3>Настройки сервера</h3><p style="font-size:12px;color:#b5a89c">Применяются после перезапуска. Пустое секретное поле не меняет значение.</p><div id="envF"></div>
+<button class="xbtn pri" onclick="saveEnv()">Сохранить</button> <button class="xbtn" onclick="envD.close()">Закрыть</button> <span id="envM"></span></dialog>
+<script>
+const envH=()=>({Authorization:'Bearer '+localStorage.getItem('an_tok')});
+async function openEnv(){const r=await fetch('/admin/env',{headers:envH()});if(!r.ok)return;envF.textContent='';envM.textContent='';
+const d=await r.json();for(const[k,v]of Object.entries(d.values)){const l=document.createElement('label'),i=document.createElement('input');l.textContent=k;i.name=k;i.value=v;i.placeholder=d.hints[k]||'';i.style.cssText='width:100%;margin:4px 0 10px';l.append(i);envF.append(l)}envD.showModal()}
+async function saveEnv(){const o={};envF.querySelectorAll('input').forEach(i=>o[i.name]=i.value);const r=await fetch('/admin/env',{method:'PUT',headers:envH(),body:JSON.stringify(o)});envM.textContent=r.ok?'Сохранено, перезапустите сервер':'Ошибка '+r.status}
+</script>
+</body>
+</html>

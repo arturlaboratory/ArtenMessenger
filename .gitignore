@@ -1,0 +1,48 @@
+# Секреты — НИКОГДА не коммитить
+server.env
+.env
+*.pem
+*.key
+service.json
+google-services.json
+netconfig.json
+*.jks
+*.keystore
+local.properties
+
+# Данные сервера
+*.db
+*.db-shm
+*.db-wal
+neo_media_files/
+backups/
+
+# Сборка и кэш
+server/go
+*.exe
+android/.gradle/
+android/build/
+android/app/build/
+.idea/
+.vscode/
+.DS_Store
+
+# Firebase (генерируется под свой проект)
+lib/firebase_options.dart
+
+# Flutter
+.dart_tool/
+.flutter-plugins*
+.packages
+pubspec.lock.bak
+build/
+*.iml
+.pub-cache/
+.pub/
+*.log
+*.apk
+
+# Server binary
+arten-server
+messenger
+messenger.exe
